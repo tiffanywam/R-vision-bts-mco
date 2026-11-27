@@ -39,8 +39,10 @@ workflows:
           echo "=== NETTOYAGE des anciens certificats Apple ==="
           : > old_ids.txt
           for T in DISTRIBUTION IOS_DISTRIBUTION; do
-            app-store-connect list-certificates --type $T --json > "old_$T.json" 2> /dev/null || true
-            python3 -c "import json,sys;exec('try:\n d=json.load(open(sys.argv[1]))\nexcept Exception:\n d=[]');d=d if isinstance(d,list) else [d];[print(x['id']) for x in d if isinstance(x,dict) and x.get('id')]" "old_$T.json" >> old_ids.txt || true
+            echo "--- liste $T ---"
+            app-store-connect list-certificates --type $T > "old_$T.txt" 2>&1 || true
+            cat "old_$T.txt"
+            grep -i -E "^[[:space:]]*Id:" "old_$T.txt" | awk '{print $2}' >> old_ids.txt || true
           done
           sort -u old_ids.txt > old_ids_u.txt
           echo "Certificats trouves : $(wc -l < old_ids_u.txt)"
