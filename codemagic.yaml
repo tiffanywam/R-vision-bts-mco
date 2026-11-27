@@ -37,9 +37,14 @@ workflows:
           ssh-keygen -t rsa -b 2048 -m PEM -f $HOME/cert_key -q -N ""
           keychain initialize
           echo "=== NETTOYAGE des anciens certificats Apple ==="
-          app-store-connect list-certificates --type DISTRIBUTION --type IOS_DISTRIBUTION --json > old_certs.json || echo "[]" > old_certs.json
-          python3 -c "import json;d=json.load(open('old_certs.json'));d=d if isinstance(d,list) else [d];print(' '.join(str(x.get('id','')) for x in d if isinstance(x,dict)))" > old_ids.txt || true
-          for id in $(cat old_ids.txt); do
+          : > old_ids.txt
+          for T in DISTRIBUTION IOS_DISTRIBUTION; do
+            app-store-connect list-certificates --type $T --json > "old_$T.json" 2> /dev/null || true
+            python3 -c "import json,sys;exec('try:\n d=json.load(open(sys.argv[1]))\nexcept Exception:\n d=[]');d=d if isinstance(d,list) else [d];[print(x['id']) for x in d if isinstance(x,dict) and x.get('id')]" "old_$T.json" >> old_ids.txt || true
+          done
+          sort -u old_ids.txt > old_ids_u.txt
+          echo "Certificats trouves : $(wc -l < old_ids_u.txt)"
+          for id in $(cat old_ids_u.txt); do
             echo "Suppression du certificat $id"
             app-store-connect delete-certificate "$id" --ignore-not-found || true
           done
