@@ -53,6 +53,13 @@ workflows:
           agvtool new-version -all $BUILD_NUMBER
       - name: Fabriquer l'application
         script: |
+          echo "=== CONTROLE: profils installes ==="
+          ls -la "$HOME/Library/MobileDevice/Provisioning Profiles" || true
+          echo "=== CONTROLE: certificats ==="
+          security find-identity -v -p codesigning || true
+          echo "=== CONTROLE: reglages du projet ==="
+          grep -n "PRODUCT_BUNDLE_IDENTIFIER\|PROVISIONING_PROFILE\|CODE_SIGN_IDENTITY\|DEVELOPMENT_TEAM" ios/App/App.xcodeproj/project.pbxproj || true
+          echo "=== FIN DES CONTROLES ==="
           xcode-project build-ipa \
             --workspace "ios/App/$XCODE_WORKSPACE" \
             --scheme "$XCODE_SCHEME"
