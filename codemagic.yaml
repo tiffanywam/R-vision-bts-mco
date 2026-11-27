@@ -33,6 +33,7 @@ workflows:
           npx cap sync ios
       - name: Créer la signature automatiquement chez Apple
         script: |
+          set -e
           ssh-keygen -t rsa -b 2048 -m PEM -f $HOME/cert_key -q -N ""
           keychain initialize
           app_store_connect fetch-signing-files "$BUNDLE_ID" \
@@ -40,6 +41,9 @@ workflows:
             --create \
             --certificate-key @file:$HOME/cert_key
           keychain add-certificates
+          echo "=== PROFILS APRES RECUPERATION ==="
+          ls -la "$HOME/Library/MobileDevice/Provisioning Profiles"
+          test -n "$(ls "$HOME/Library/MobileDevice/Provisioning Profiles")" || { echo "ERREUR: aucun profil recupere chez Apple"; exit 1; }
           echo "=== CONTROLE: profils installes ==="
           ls -la "$HOME/Library/MobileDevice/Provisioning Profiles" || true
           echo "=== CONTROLE: certificats ==="
