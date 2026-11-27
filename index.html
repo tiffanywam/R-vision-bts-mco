@@ -9151,7 +9151,6 @@ const HUBICON={contrats:'contrats',cejm:'gloss',stock:'stocks'};
 /* ---------------- Grille des cours (BTS MCO) ---------------- */
 const GRID=[
 {id:'mg',t:'Management de l\'équipe commerciale',parts:[
- {t:'Lexique 2e année (compléments)',ch:[['Lex','Mots du management de l\'équipe',['lexmg']]]},
  {t:'Examen blanc : management de l\'équipe',ch:[['EX','Sujet, corrigé et erreurs classiques',['exmgt']]]},
  {t:'Présentation de l\'épreuve E8',ch:[['E8','Objectifs, modalités et critères d\'évaluation',['mge8']],['Jour J','Le jour de l\'épreuve : méthode et communication',['mgjour']]]},
  {t:'Partie 1 · Organiser le travail de l\'équipe',ch:[
@@ -9183,7 +9182,6 @@ const GRID=[
   ['M4 C2','Mesurer et analyser les performances',['mgcorr']],
   ['M4 C3','Proposer des actions d\'accompagnement',['mgaccomp']]]}]},
 {id:'rc',t:'Développement de la relation client et vente conseil',parts:[
- {t:'Lexique 2e année',ch:[['Lex','Les mots de la relation client et de la vente',['lexrc']]]},
  {t:'Examen blanc : la fiche produit',ch:[['EX','Sujet, barème, corrigé et erreurs classiques',['exfp']]]},
  {t:'Titre professionnel Conseiller de vente (tes cours)',ch:[
   ['CP5','Représenter l\'unité marchande et contribuer à la valorisation de son image',['cp5']],
@@ -9212,7 +9210,6 @@ const GRID=[
   ['C3','Vendre dans un contexte omnicanal',['vvente']],
   ['C4','Entretenir la relation client (étude de satisfaction de la clientèle)',['vsatis']]]}]},
 {id:'ao',t:'Animation et dynamisation de l\'offre commerciale',parts:[
- {t:'Lexique 2e année (à connaître en premier)',ch:[['Lex','Les mots de l\'animation et de la dynamisation de l\'offre',['lexao']]]},
  {t:'L\'épreuve E6 (ADOC)',ch:[['E6','Modalités, dossier numérique et critères d\'évaluation',['aoepr']]]},
  {t:'Les 5 compétences',ch:[['C1','Construire l\'offre de produits : assortiment, gamme, référencement',['aooffre']],['C1','Élaborer et adapter en continu l\'offre : analyse de l\'offre',['aoc1']],['C1','Les indices de sensibilité (marge et chiffre d\'affaires)',['aosens']],
   ['C2','Organiser l\'espace commercial (merchandising)',['merch']],
@@ -9225,7 +9222,6 @@ const GRID=[
   ['M','Présenter un métier',['aometier']],
   ['C5','Évaluer l\'action commerciale',['aoc5']]]}]},
 {id:'go',t:'Gestion opérationnelle',parts:[
- {t:'Lexique 2e année',ch:[['Lex','Les mots de la gestion opérationnelle',['lexgo']]]},
  {t:'Bilan commercial (modèle)',ch:[['Bilan','Ventes, marge brute, démarque et marge réelle',['gobilan']]]},
  {t:'Calculs de base (fiche)',ch:[['Fiche','Pourcentages, remises, TVA, marge, taux de marque, coefficient',['cbase']]]},
  {t:'Exploitation et documents',ch:[['1','Le cycle d\'exploitation',['gocycle']],
@@ -9243,7 +9239,12 @@ const GRID=[
   ['15','Les critères de choix d\'investissement',['goinv']],
   ['16','Les indicateurs de performance et le reporting',['goperf']]]}]},
 {id:'cejm',t:'Culture économique, juridique et managériale',parts:[
- {t:'Lexique 2e année',ch:[['Lex','Économie, droit et management : les mots de la 2e année',['lexcejm']]]},
+ {t:'Lexique 2e année (tous les mots, rangés par épreuve)',ch:[
+  ['ADOC','Les mots de l\'animation et de la dynamisation de l\'offre',['lexao']],
+  ['DRCVC','Les mots de la relation client et de la vente',['lexrc']],
+  ['GO','Les mots de la gestion opérationnelle',['lexgo']],
+  ['MEC','Les mots du management de l\'équipe',['lexmg']],
+  ['CEJM','Économie, droit et management : les mots de la 2e année',['lexcejm']]]},
  {t:'Révisions générales',ch:[['Lexique','Lexique de la 1re année (PESTEL, innovation, propriété industrielle)',['cejm']],
   ['Auteurs','Auteurs conseillés et notions clés (Crozier, Drucker, Maslow, Porter...)',['cejmaut']],
   ['Droit du travail','Les congés payés',['conges']],
@@ -9736,13 +9737,12 @@ function _gtext(g){if(g._w)return g._w;let t=g.t+' '+(g.p||'');(g.v||[]).forEach
 function glossFor(it){
   const t=it.q||it.f||'';
   const pool=GLOSS.filter(g=>g.c===it.cat&&!/-ev$/.test(g.id));
-  const hit=pool.find(g=>g.rx.test(t))||pool.find(g=>g.rx.test(t+' '+(it.r||it.b||'')));
-  if(hit||!pool.length)return hit||null;
+  if(!pool.length)return null;
   const ws=new Set(_gw(t+' '+(it.r||it.b||'')+' '+(it.e||'')));
   const df={};pool.forEach(g=>_gtext(g).forEach(w=>{df[w]=(df[w]||0)+1;}));
-  let best=null,bs=0;
-  pool.forEach(g=>{let sc=0;ws.forEach(w=>{if(_gtext(g).has(w))sc+=1/df[w];});if(sc>bs){bs=sc;best=g;}});
-  return best||pool[0];
+  let best=null,bs=0,bn=0;
+  pool.forEach(g=>{let sc=0,n=0;ws.forEach(w=>{if(_gtext(g).has(w)){sc+=1/df[w];n++;}});if(g.rx.test(t))sc+=0.8;if(sc>bs){bs=sc;best=g;bn=n;}});
+  return((bs>=1&&bn>=2)||(bs>=0.8&&bn>=1&&best.rx.test(t)))?best:null;
 }
 function moreBlock(g,label){
   if(!g)return '';
@@ -11449,7 +11449,7 @@ function vSpeak(){
 function vSpeakTTS(){
   try{if(!window.speechSynthesis)return;speechSynthesis.cancel();if(!vp)return;vp.speaking=false;if(!vSnd||!vp.playing)return;
     vVoice=vVoice||vPickVoice();const u=new SpeechSynthesisUtterance(VIDS[vp.v].s[vp.i].say);u.lang='fr-FR';if(vVoice)u.voice=vVoice;u.rate=.96;u.pitch=1;
-    const me=vp.i;vp.speaking=true;vp.spkAt=performance.now();u.onend=u.onerror=()=>{if(vp&&vp.i===me)vp.speaking=false;};speechSynthesis.speak(u);}catch(e){if(vp)vp.speaking=false;}
+    const me=vp.i;let started=false;vp.speaking=true;vp.spkAt=performance.now();u.onstart=()=>{started=true;};u.onend=u.onerror=()=>{if(vp&&vp.i===me)vp.speaking=false;};try{speechSynthesis.resume();}catch(e){}speechSynthesis.speak(u);setTimeout(()=>{if(vp&&vp.i===me&&vp.speaking&&!started&&!(window.speechSynthesis&&speechSynthesis.speaking)){vp.speaking=false;vDiag('Pas de voix sur cet appareil pour cette scène. Vérifie le volume média et le mode silencieux, puis appuie sur Tester le son.');}},3000);}catch(e){if(vp)vp.speaking=false;}
 }
 
 function vApply(el,t){
@@ -11545,7 +11545,7 @@ function startVids(){
   ${(()=>{const L=vidsFor(themeKeys(S.theme||'mco').filter(k=>VMAP[k]));return (S.theme&&S.theme!=='mco'&&L.length)?`<h3 class="vgrp">Pour ce cours</h3><div class="modes">${L.map(i=>`<button class="mode" data-a="vsel" data-v="${i}"><span class="ico" style="background:${TILES[i%4]}" aria-hidden="true">${ico('vid')}</span><span class="mt">${esc(VIDS[i].t)}</span><span class="ms">${VIDS[i].s.length} scènes, environ ${esc(VIDS[i].d)}</span></button>`).join('')}</div>`:'';})()}
   ${[...new Set(VIDS.map(m=>m.g))].map(g=>`<h3 class="vgrp">${esc(g)}</h3><div class="modes">${VIDS.map((m,i)=>m.g===g?`<button class="mode" data-a="vsel" data-v="${i}"><span class="ico" style="background:${TILES[i%4]}" aria-hidden="true">${ico('vid')}</span><span class="mt">${esc(m.t)}</span><span class="ms">${m.s.length} scènes, environ ${esc(m.d)}</span></button>`:'').join('')}</div>`).join('')}</section>`;
 }
-function vOpen(i){vSfx('pop');try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{vVoice=null;};}}catch(e){}stopVid();vp={v:+i,i:0,el:0,playing:true,last:null,raf:0};vRender();}
+function vOpen(i){vSfx('pop');vCtx();try{if(window.speechSynthesis){speechSynthesis.cancel();const u0=new SpeechSynthesisUtterance(' ');u0.volume=0;speechSynthesis.speak(u0);}}catch(e){}try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{vVoice=null;};}}catch(e){}stopVid();vp={v:+i,i:0,el:0,playing:true,last:null,raf:0};vRender();}
 function vRender(){
   if(vp&&vp.raf)cancelAnimationFrame(vp.raf);
   const m=VIDS[vp.v],sc=m.s[vp.i];vp.el=0;vp.last=null;vp.prevEl=null;
@@ -12148,7 +12148,7 @@ const acts={
     save();keepScroll=!(m&&m.go);home();},
   start:v=>startMode(v),
   txsel:v=>txStart(v),txmenu:()=>startTabx(),txcheck:()=>txCheck(),txnew:()=>txStart(tx?tx.id:'sem'),
-  vids:()=>startVids(),vmenu:()=>startVids(),vsel:v=>vOpen(v),vplay:()=>{if(!vp)return;if(vp.playing){vp.playing=false;}else{const m=VIDS[vp.v];if(vp.i>=m.s.length-1&&vp.el>=m.s[vp.i].dur){vp.i=0;vp.el=0;vRender();return;}vp.playing=true;}const bt=$('[data-a=vplay]');if(bt)bt.textContent=vp.playing?'Pause':'Lecture';if(vp.playing){if(vAudEl&&vp.aud&&!vAudEl.ended&&vAudEl.paused&&vp.speaking){const pr=vAudEl.play();if(pr&&pr.catch)pr.catch(()=>{});}else if(!vp.speaking)vSpeak();}else{try{if(vAudEl)vAudEl.pause();if(window.speechSynthesis)speechSynthesis.pause();}catch(e){}}},vtest:()=>vTest(),vsnd:()=>{vSnd=!vSnd;vCtx();if(!vSnd){try{speechSynthesis.cancel();if(vAudEl)vAudEl.pause();}catch(e){}if(vp)vp.speaking=false;}else if(vp&&vp.playing)vSpeak();const b=$('[data-a=vsnd]');if(b)b.textContent=vSnd?'Son activé (couper)':'Son coupé (activer)';},vprev:()=>{if(vp&&vp.i>0){vp.i--;vRender();}},vnext:()=>{if(vp&&vp.i<VIDS[vp.v].s.length-1){vp.i++;vRender();}},
+  vids:()=>startVids(),vmenu:()=>startVids(),vsel:v=>vOpen(v),vplay:()=>{if(!vp)return;if(vp.playing){vp.playing=false;}else{const m=VIDS[vp.v];if(vp.i>=m.s.length-1&&vp.el>=m.s[vp.i].dur){vp.i=0;vp.el=0;vRender();return;}vp.playing=true;}const bt=$('[data-a=vplay]');if(bt)bt.textContent=vp.playing?'Pause':'Lecture';if(vp.playing){if(vAudEl&&vp.aud&&!vAudEl.ended&&vAudEl.paused&&vp.speaking){const pr=vAudEl.play();if(pr&&pr.catch)pr.catch(()=>{});}else if(!vp.speaking)vSpeak();else if(window.speechSynthesis){try{speechSynthesis.resume();if(!speechSynthesis.speaking&&!speechSynthesis.pending)vSpeak();}catch(e){}}}else{try{if(vAudEl)vAudEl.pause();if(window.speechSynthesis)speechSynthesis.pause();}catch(e){}}},vtest:()=>vTest(),vsnd:()=>{vSnd=!vSnd;vCtx();if(!vSnd){try{speechSynthesis.cancel();if(vAudEl)vAudEl.pause();}catch(e){}if(vp)vp.speaking=false;}else if(vp&&vp.playing)vSpeak();const b=$('[data-a=vsnd]');if(b)b.textContent=vSnd?'Son activé (couper)':'Son coupé (activer)';},vprev:()=>{if(vp&&vp.i>0){vp.i--;vRender();}},vnext:()=>{if(vp&&vp.i<VIDS[vp.v].s.length-1){vp.i++;vRender();}},
   blanc:()=>startFiche(),
   fjump:v=>{const e=document.getElementById(v);if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'});}},
   quizblanc:()=>{blancOn=true;startMode('exam');},
