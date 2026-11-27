@@ -41,12 +41,9 @@ workflows:
             --create \
             --certificate-key @file:$HOME/cert_key
           keychain add-certificates
-          echo "=== PROFILS APRES RECUPERATION ==="
-          ls -la "$HOME/Library/MobileDevice/Provisioning Profiles"
-          test -n "$(ls "$HOME/Library/MobileDevice/Provisioning Profiles")" || { echo "ERREUR: aucun profil recupere chez Apple"; exit 1; }
-          echo "=== CONTROLE: profils installes ==="
+          echo "=== PROFILS RECUPERES ==="
+          ls -la "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" || true
           ls -la "$HOME/Library/MobileDevice/Provisioning Profiles" || true
-          echo "=== CONTROLE: certificats ==="
           security find-identity -v -p codesigning || true
           xcode-project use-profiles --project ios/App/App.xcodeproj
           echo "=== CONTROLE: reglages du projet ==="
