@@ -30,6 +30,7 @@ workflows:
           }
           EOF
           npx cap add ios
+          cp icon.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
           npx cap sync ios
       - name: Créer la signature automatiquement chez Apple
         script: |
