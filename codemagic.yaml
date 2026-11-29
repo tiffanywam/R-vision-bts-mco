@@ -78,7 +78,11 @@ workflows:
           echo "=== FIN DES CONTROLES ==="
           xcode-project build-ipa \
             --workspace "ios/App/$XCODE_WORKSPACE" \
-            --scheme "$XCODE_SCHEME"
+            --scheme "$XCODE_SCHEME" || {
+            echo "=== ERREURS DETAILLEES ==="
+            xcodebuild -workspace "ios/App/$XCODE_WORKSPACE" -scheme "$XCODE_SCHEME" -configuration Release -destination "generic/platform=iOS" -archivePath /tmp/diag.xcarchive archive DEVELOPMENT_TEAM=6B263JJ46N "CODE_SIGN_IDENTITY=Apple Distribution" CODE_SIGN_STYLE=Manual 2>&1 | grep -i -E "error|failed|actool|icon|signing|profile" | head -60
+            exit 1
+          }
     artifacts:
       - build/ios/ipa/*.ipa
     publishing:
