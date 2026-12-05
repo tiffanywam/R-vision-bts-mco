@@ -9105,6 +9105,196 @@ const MCO=['stock','cejm','contrats','conges','mgmpm','mgbesoin','mgannonce','mg
 const themeKeys=th=>String(th).startsWith('x:')?th.slice(2).split(',').filter(Boolean):th==='cv'?CV:th==='mco'?MCO:th==='all'?Object.keys(TH):[th];
 const inTheme=(x,th)=>themeKeys(th).includes(x.cat);
 if(!S.space)S.space=(S.theme==='mco'||MCO.includes(S.theme))?'mco':'cv';
+/* ---------------- Gestion opérationnelle : notions, cartes et exercices en plus ---------------- */
+(function(){
+const NEW={
+gocycle:{
+ f:[[`Cycle d'exploitation`,`C'est quoi ? Toutes les opérations de base d'une entreprise : acheter, stocker, vendre, puis encaisser l'argent. Exemple : le magasin achète des yaourts, les met en stock, les vend, puis encaisse.`],
+ [`Flux physique et flux financier`,`Flux physique : les produits qui bougent (livraison, vente). Flux financier : l'argent qui bouge (paiement du fournisseur, encaissement du client). Ils ne se font pas au même moment.`],
+ [`Décalage de trésorerie`,`C'est l'écart entre le moment où je paie (mon fournisseur) et le moment où j'encaisse (mon client). Exemple : je paie à 30 jours mais mon client me paie à 60 jours : il me manque de l'argent pendant 30 jours.`],
+ [`Crédit fournisseur`,`Le délai que le fournisseur me donne pour payer. Exemple : facture du 1er avril à payer à 30 jours : je paie le 1er mai.`],
+ [`Crédit client`,`Le délai que j'accorde à mon client pour payer. Plus il est long, plus j'encaisse tard.`],
+ [`Durée de stockage`,`Le temps pendant lequel un produit reste en stock avant d'être vendu. Plus il est long, plus l'argent est bloqué.`]],
+ n:[[`Le cycle d'exploitation pas à pas`,`C'est quoi ? Le cycle d'exploitation, c'est le chemin que fait l'argent dans l'entreprise. On achète des produits, on les stocke, on les vend, puis on encaisse. Quand l'argent revient, on peut racheter des produits. Et le cycle recommence.`,[[`Achat`,`J'achète des produits au fournisseur.`],[`Stockage`,`Je garde les produits avant de les vendre.`],[`Vente`,`Je vends au client.`],[`Encaissement`,`Je reçois l'argent.`]],`Un magasin achète 100 yaourts le 1er, les vend en 10 jours, et le client paie le jour même. Le cycle dure 10 jours.`],
+ [`Pourquoi manque-t-on d'argent alors qu'on vend bien ?`,`C'est quoi ? Parfois on vend beaucoup, mais l'argent arrive en retard. Il faut payer le fournisseur avant d'être payé par le client. L'entreprise doit alors avoir de l'argent d'avance. Ce manque d'argent temporaire s'appelle un besoin de financement.`,[[`Besoin de financement`,`L'argent qu'il faut avoir en plus pour attendre les paiements.`],[`Délai de paiement`,`Le nombre de jours accordés pour payer.`]],`Je paie mon fournisseur le 30 mars. Mon client me paie le 30 avril. Pendant 30 jours, c'est moi qui avance l'argent.`]],
+ w:[[`Calculer le décalage de cycle`,`Un grossiste garde ses produits 20 jours en stock. Il accorde 30 jours de crédit à ses clients. Son fournisseur lui accorde 40 jours de crédit.`,[[`Calcule le décalage en jours : durée du stock + crédit client - crédit fournisseur.`,`20 + 30 - 40 = 10 jours. Pendant 10 jours, le grossiste avance l'argent. Il doit avoir de la trésorerie pour cette période.`,[`J'ai additionné stock et crédit client`,`J'ai retiré le crédit fournisseur`,`J'ai trouvé 10 jours`]],[`Que peut faire le grossiste pour réduire ce décalage ?`,`Il peut demander un crédit fournisseur plus long, réduire le crédit client, ou vendre son stock plus vite.`,[`J'ai proposé au moins deux actions`,`Mes actions réduisent le décalage`]]]]],
+ q:[[`Qu'est-ce que le crédit fournisseur ?`,`Le délai que le fournisseur donne pour payer`,[`Un prêt de la banque`,`Un rabais sur le prix`,`Un paiement immédiat`],`C'est un délai de paiement accordé par le fournisseur.`],
+ [`Quel est l'ordre du cycle d'exploitation ?`,`Acheter, stocker, vendre, encaisser`,[`Vendre, acheter, stocker, encaisser`,`Encaisser, acheter, vendre, stocker`,`Stocker, encaisser, vendre, acheter`],`On commence par acheter, puis stocker, vendre, et on termine par encaisser.`],
+ [`Le client paie 60 jours après la vente, le fournisseur est payé à 30 jours. Que se passe-t-il ?`,`L'entreprise avance 30 jours d'argent`,[`L'entreprise gagne 30 jours`,`Rien ne change`,`Le client avance l'argent`],`60 - 30 = 30 jours à financer.`]]},
+godoc:{
+ f:[[`Devis`,`C'est quoi ? Un document qui donne le prix avant l'achat. Si le client le signe, il devient un engagement. Exemple : le devis d'un traiteur pour un buffet.`],
+ [`Bon de commande`,`Le document où le client demande les produits : quantités, prix, date de livraison. Il est signé et prouve la commande.`],
+ [`Bon de livraison`,`Il accompagne la marchandise. Le client le signe pour prouver qu'il a reçu les produits. À vérifier : quantités et état.`],
+ [`Facture`,`Le document qui demande le paiement. Elle indique les produits, le prix hors taxe, la TVA et le total TTC.`],
+ [`Avoir`,`Un document qui annule ou diminue une facture : produit retourné, erreur de prix. Le client déduit cette somme de ses prochains achats.`],
+ [`Mentions obligatoires d'une facture`,`Date, numéro, noms et adresses du vendeur et du client, produits, quantités, prix HT, TVA, total TTC, date limite de paiement, pénalités de retard.`]],
+ n:[[`De la commande au paiement : l'ordre des documents`,`C'est quoi ? Quand on vend à un professionnel, on utilise plusieurs documents dans un ordre précis. Chacun a un rôle. Ils servent de preuve si un problème arrive.`,[[`Devis`,`Le prix proposé avant l'achat.`],[`Bon de commande`,`La commande du client.`],[`Bon de livraison`,`La preuve de réception.`],[`Facture`,`La demande de paiement.`]],`Un restaurant demande un devis, puis commande, reçoit ses cartons avec le bon de livraison, et reçoit la facture à payer.`],
+ [`Quand faire un avoir ?`,`C'est quoi ? Un avoir est un document pour corriger une facture. On fait un avoir quand le client rend un produit, quand le prix est faux, ou quand il manque des produits livrés. On ne supprime jamais une facture : on fait un avoir.`,[[`Avoir`,`Un document qui diminue ou annule une facture.`],[`Facture rectificative`,`Une nouvelle facture qui remplace l'ancienne.`]],`Le client rend 5 bouteilles abîmées à 3 euros : j'établis un avoir de 15 euros.`]],
+ w:[[`Repérer une erreur de facture`,`Le bon de commande indique 100 yaourts à 0,50 euro HT. Le bon de livraison indique 100 yaourts reçus. La facture indique 120 yaourts à 0,50 euro HT.`,[[`Quelle est l'erreur et quel montant est en trop ?`,`Il y a 20 yaourts facturés en trop. 20 x 0,50 = 10 euros HT en trop.`,[`J'ai trouvé l'écart de 20 yaourts`,`J'ai calculé 10 euros HT`]],[`Que dois-je demander au fournisseur ?`,`Je demande un avoir de 10 euros HT (ou une facture corrigée) en gardant le bon de commande et le bon de livraison comme preuves.`,[`J'ai parlé d'un avoir ou d'une facture corrigée`,`J'ai cité les documents qui prouvent l'erreur`]]]]],
+ q:[[`Quel document le client signe-t-il à la réception des produits ?`,`Le bon de livraison`,[`Le devis`,`La facture`,`L'avoir`],`Le bon de livraison prouve la réception.`],
+ [`Que fait-on quand un client rend un produit déjà facturé ?`,`Un avoir`,[`Une nouvelle commande`,`Un devis`,`On supprime la facture`],`L'avoir diminue ou annule la facture.`],
+ [`Quel document donne un prix avant l'achat ?`,`Le devis`,[`La facture`,`Le bon de livraison`,`L'avoir`],`Le devis est une proposition de prix.`]]},
+gostock:{
+ f:[[`Stock de sécurité`,`C'est quoi ? Un stock gardé en plus pour ne pas manquer de produits si la livraison est en retard ou si on vend plus que prévu.`],
+ [`Point de commande`,`Le niveau de stock où il faut commander. Calcul : ventes par jour x délai de livraison + stock de sécurité. Exemple : 10 x 3 + 20 = 50.`],
+ [`Rotation du stock`,`Combien de fois le stock est vendu puis remplacé dans l'année. Plus elle est grande, plus le stock tourne vite. Formule : coût d'achat des marchandises vendues / stock moyen.`],
+ [`Durée moyenne de stockage`,`Le nombre de jours qu'un produit reste en stock. Formule : 360 jours / rotation.`],
+ [`PEPS (premier entré, premier sorti)`,`On sort d'abord les produits les plus anciens. Très utile pour les produits qui ont une date limite.`],
+ [`CUMP (coût unitaire moyen pondéré)`,`Le prix moyen d'achat d'un produit en stock, recalculé à chaque entrée. Formule : (valeur du stock + valeur de l'entrée) / (quantité en stock + quantité entrée).`]],
+ n:[[`Stock de sécurité et point de commande`,`C'est quoi ? Le stock de sécurité, c'est un petit matelas de produits qu'on garde pour ne pas tomber en rupture. Le point de commande, c'est le moment où le stock est assez bas pour qu'il faille commander. Le temps que la livraison arrive, on continue de vendre avec le stock restant.`,[[`Rupture`,`Quand il n'y a plus de produit en rayon.`],[`Délai de livraison`,`Le temps entre la commande et la livraison.`],[`Consommation`,`Ce qu'on vend en un jour.`]],`On vend 12 packs de lait par jour. La livraison prend 4 jours. Le stock de sécurité est de 30. Point de commande = 12 x 4 + 30 = 78 packs.`],
+ [`Rotation et durée de stockage`,`C'est quoi ? La rotation dit si le stock se vend vite ou lentement. Si un produit tourne 12 fois par an, il est remplacé tous les 30 jours (360 / 12). Un produit qui reste longtemps coûte cher : il prend de la place et il peut se périmer.`,[[`Stock moyen`,`(stock au début + stock à la fin) / 2.`],[`Coût d'achat des marchandises vendues`,`Ce que m'ont coûté les produits vendus.`]],`Coût d'achat des ventes : 60 000 euros. Stock moyen : 5 000 euros. Rotation = 12. Durée de stockage = 360 / 12 = 30 jours.`]],
+ w:[[`Calculer le point de commande`,`Un magasin vend 12 packs de lait par jour. La livraison prend 4 jours. Il veut garder 30 packs de sécurité.`,[[`Calcule le point de commande.`,`12 x 4 + 30 = 78 packs.`,[`J'ai multiplié les ventes par le délai`,`J'ai ajouté le stock de sécurité`,`J'ai trouvé 78`]],[`Que fais-tu quand le stock tombe à 78 ?`,`Je passe la commande tout de suite pour recevoir les produits avant la rupture.`,[`J'ai dit qu'on commande`,`J'ai parlé de la rupture à éviter`]]]]],
+ q:[[`À quoi sert le stock de sécurité ?`,`À éviter la rupture`,[`À payer moins d'impôts`,`À vendre plus cher`,`À faire des promotions`],`Il protège des retards de livraison et des pics de vente.`],
+ [`Avec la méthode PEPS, quels produits sortent en premier ?`,`Les plus anciens`,[`Les plus récents`,`Les plus chers`,`Les plus légers`],`Premier entré, premier sorti.`],
+ [`Rotation de 6 par an. Quelle est la durée de stockage ?`,`60 jours`,[`6 jours`,`30 jours`,`360 jours`],`360 / 6 = 60 jours.`]]},
+gofin:{
+ f:[[`BFR (besoin en fonds de roulement)`,`C'est quoi ? L'argent dont on a besoin pour faire fonctionner l'activité en attendant que les clients paient. BFR = stocks + créances clients - dettes fournisseurs.`],
+ [`FRNG (fonds de roulement net global)`,`Les ressources stables de l'entreprise (capital, emprunts à long terme) moins ses biens durables (immobilisations). Il sert à financer le BFR.`],
+ [`Trésorerie nette`,`Trésorerie nette = FRNG - BFR. Si elle est positive, l'entreprise a de l'argent d'avance. Si elle est négative, elle manque d'argent.`],
+ [`Découvert bancaire`,`La banque autorise à dépenser plus que ce qu'on a sur le compte, pour peu de temps. Il coûte cher en intérêts.`],
+ [`Créance client`,`L'argent que les clients me doivent encore. Exemple : une facture envoyée et pas encore payée.`],
+ [`Dette fournisseur`,`L'argent que je dois encore à mes fournisseurs.`]],
+ n:[[`Le BFR expliqué simplement`,`C'est quoi ? Le BFR, c'est l'argent qu'on avance pour attendre. On a des stocks (argent bloqué dans des produits) et des clients qui n'ont pas encore payé. Mais on a aussi des factures de fournisseurs pas encore payées, ce qui aide. On calcule : ce qu'on attend d'encaisser ou de vendre, moins ce qu'on doit.`,[[`Stocks`,`Les produits en réserve.`],[`Créances clients`,`Ce que les clients doivent.`],[`Dettes fournisseurs`,`Ce que je dois.`]],`Stocks 30 000. Clients 20 000. Fournisseurs 25 000. BFR = 30 000 + 20 000 - 25 000 = 25 000 euros.`],
+ [`Trésorerie positive ou négative ?`,`C'est quoi ? La trésorerie, c'est l'argent disponible tout de suite. On la calcule avec : FRNG - BFR. Quand elle est positive, tout va bien. Quand elle est négative, il faut trouver de l'argent : découvert, emprunt, ou délais de paiement plus longs.`,[[`Trésorerie`,`L'argent disponible.`],[`FRNG`,`Les ressources stables restantes après les biens durables.`]],`FRNG 35 000. BFR 25 000. Trésorerie = 10 000 euros : positive.`]],
+ w:[[`Calculer le BFR et la trésorerie`,`Stocks : 30 000 euros. Créances clients : 20 000 euros. Dettes fournisseurs : 25 000 euros. FRNG : 35 000 euros.`,[[`Calcule le BFR.`,`BFR = 30 000 + 20 000 - 25 000 = 25 000 euros.`,[`J'ai additionné stocks et clients`,`J'ai retiré les fournisseurs`,`J'ai trouvé 25 000`]],[`Calcule la trésorerie nette et conclus.`,`Trésorerie = 35 000 - 25 000 = 10 000 euros. Elle est positive : l'entreprise a de l'argent d'avance.`,[`J'ai fait FRNG moins BFR`,`J'ai conclu positive ou négative`]]]]],
+ q:[[`Quelle est la formule de la trésorerie nette ?`,`FRNG - BFR`,[`BFR - FRNG`,`FRNG + BFR`,`Stocks - clients`],`Trésorerie = FRNG - BFR.`],
+ [`Qu'est-ce qu'une créance client ?`,`Une somme que le client me doit`,[`Une somme que je dois`,`Un emprunt`,`Un stock`],`C'est de l'argent à encaisser.`],
+ [`Une trésorerie négative veut dire...`,`L'entreprise manque d'argent`,[`L'entreprise a trop d'argent`,`L'entreprise ne paie pas d'impôts`,`L'entreprise n'a pas de stock`],`Il faut trouver un financement.`]]},
+gores:{
+ f:[[`Marge commerciale`,`C'est quoi ? Les ventes de marchandises moins le coût d'achat des marchandises vendues. Elle montre ce que le magasin gagne sur la revente.`],
+ [`Coût d'achat des marchandises vendues`,`Achats de marchandises + stock initial - stock final. C'est ce que m'ont coûté les produits que j'ai vendus.`],
+ [`Valeur ajoutée`,`Ce que l'entreprise crée en plus de ce qu'elle achète à l'extérieur. Pour un magasin : marge commerciale moins les autres charges externes.`],
+ [`EBE (excédent brut d'exploitation)`,`Ce que rapporte l'activité avant amortissements, intérêts et impôts sur les bénéfices. Valeur ajoutée moins impôts et taxes moins salaires.`],
+ [`Résultat d'exploitation`,`Ce que gagne l'entreprise avec son activité normale, après amortissements.`],
+ [`Résultat net`,`Le bénéfice final (ou la perte) : tous les produits moins toutes les charges, impôts compris.`]],
+ n:[[`Du chiffre d'affaires au résultat net`,`C'est quoi ? Le compte de résultat raconte ce que l'entreprise a gagné et dépensé dans l'année. On lit de haut en bas : d'abord ce qu'on gagne sur les produits vendus, puis on retire chaque famille de dépenses. À la fin, il reste le résultat net.`,[[`Produits`,`Ce que l'entreprise gagne.`],[`Charges`,`Ce que l'entreprise dépense.`],[`Résultat`,`Produits moins charges.`]],`Ventes 80 000. Coût d'achat des ventes 52 000. Marge commerciale 28 000. On enlève ensuite les salaires et les autres frais.`],
+ [`Calculer le coût d'achat des marchandises vendues`,`C'est quoi ? Pour savoir ce que m'ont coûté les produits vendus, je pars des achats. Je rajoute le stock de départ (produits que j'avais déjà) et j'enlève le stock de fin (produits qui restent).`,[[`Stock initial`,`Le stock au début de l'année.`],[`Stock final`,`Le stock à la fin de l'année.`]],`Achats 50 000. Stock initial 8 000. Stock final 6 000. Coût d'achat des ventes = 50 000 + 8 000 - 6 000 = 52 000.`]],
+ w:[[`Calculer la marge commerciale`,`Ventes de marchandises : 80 000 euros. Achats de marchandises : 50 000 euros. Stock initial : 8 000 euros. Stock final : 6 000 euros.`,[[`Calcule le coût d'achat des marchandises vendues.`,`50 000 + 8 000 - 6 000 = 52 000 euros.`,[`J'ai ajouté le stock initial`,`J'ai retiré le stock final`,`J'ai trouvé 52 000`]],[`Calcule la marge commerciale et le taux de marge.`,`Marge = 80 000 - 52 000 = 28 000 euros. Taux de marge = 28 000 / 52 000 x 100 = 53,8 %.`,[`J'ai trouvé 28 000`,`J'ai divisé par le coût d'achat`,`J'ai trouvé environ 53,8 %`]]]]],
+ q:[[`Comment calcule-t-on la marge commerciale ?`,`Ventes - coût d'achat des marchandises vendues`,[`Ventes + achats`,`Achats - stock`,`Ventes - salaires`],`C'est ce que rapporte la revente.`],
+ [`Que mesure le résultat net ?`,`Le bénéfice ou la perte finale`,[`Les ventes`,`Les stocks`,`Les dettes`],`Produits moins charges, impôt compris.`],
+ [`Achats 20 000, stock initial 3 000, stock final 2 000. Coût d'achat des ventes ?`,`21 000`,[`19 000`,`25 000`,`22 000`],`20 000 + 3 000 - 2 000 = 21 000.`]]},
+gocout:{
+ f:[[`Charges fixes`,`C'est quoi ? Les dépenses qui ne changent pas quand on vend plus ou moins. Exemple : le loyer, les assurances.`],
+ [`Charges variables`,`Les dépenses qui changent avec les ventes. Exemple : le coût d'achat des produits, les emballages.`],
+ [`Charges directes et indirectes`,`Directes : on sait à quel produit elles appartiennent. Indirectes : elles sont partagées entre plusieurs produits (loyer, électricité).`],
+ [`Marge sur coût variable (MCV)`,`Chiffre d'affaires moins charges variables. Elle sert à payer les charges fixes puis à faire du bénéfice.`],
+ [`Seuil de rentabilité`,`Le chiffre d'affaires à partir duquel l'entreprise ne perd plus d'argent. Formule : charges fixes / taux de marge sur coût variable.`],
+ [`Coût de revient`,`Tout ce que coûte un produit : achat, frais de vente, frais de gestion. C'est le prix minimum à ne pas descendre.`]],
+ n:[[`Charges fixes ou variables : comment les reconnaître ?`,`C'est quoi ? Pour savoir si une charge est fixe ou variable, je me demande : si je vends deux fois plus, est-ce que cette dépense change ? Si oui, elle est variable. Si non, elle est fixe.`,[[`Fixe`,`Ne change pas avec les ventes.`],[`Variable`,`Change avec les ventes.`]],`Le loyer du magasin : fixe. Les sacs de caisse : variables, car on en utilise plus quand on vend plus.`],
+ [`Le seuil de rentabilité expliqué`,`C'est quoi ? Le seuil de rentabilité est le chiffre d'affaires minimum pour couvrir toutes les dépenses. En dessous, l'entreprise perd de l'argent. Au-dessus, elle fait un bénéfice. On l'appelle aussi le point mort.`,[[`Point mort`,`Autre nom du seuil de rentabilité.`],[`Taux de MCV`,`MCV / chiffre d'affaires x 100.`]],`Charges fixes 60 000. Taux de MCV 40 %. Seuil = 60 000 / 0,40 = 150 000 euros de chiffre d'affaires.`]],
+ w:[[`Calculer le seuil de rentabilité`,`Un magasin fait 200 000 euros de chiffre d'affaires. Ses charges variables sont de 120 000 euros. Ses charges fixes sont de 60 000 euros.`,[[`Calcule la MCV puis le taux de MCV.`,`MCV = 200 000 - 120 000 = 80 000 euros. Taux = 80 000 / 200 000 x 100 = 40 %.`,[`J'ai retiré les charges variables`,`J'ai trouvé 40 %`]],[`Calcule le seuil de rentabilité et explique ce qu'il veut dire.`,`Seuil = 60 000 / 0,40 = 150 000 euros. En dessous de 150 000 euros de ventes, le magasin perd de l'argent. Au-dessus, il gagne.`,[`J'ai trouvé 150 000`,`J'ai expliqué perte et bénéfice`]]]]],
+ q:[[`Le loyer d'un magasin est une charge...`,`Fixe`,[`Variable`,`Directe obligatoirement`,`Exceptionnelle`],`Il ne change pas avec les ventes.`],
+ [`À quoi sert le seuil de rentabilité ?`,`À savoir à partir de quand on gagne de l'argent`,[`À calculer la TVA`,`À fixer le salaire`,`À mesurer le stock`],`C'est le chiffre d'affaires minimum pour ne pas perdre.`],
+ [`Charges fixes 30 000. Taux de MCV 50 %. Seuil de rentabilité ?`,`60 000`,[`15 000`,`80 000`,`30 000`],`30 000 / 0,50 = 60 000.`]]},
+goprix:{
+ f:[[`Coefficient multiplicateur`,`C'est quoi ? Le nombre par lequel on multiplie le prix d'achat HT pour obtenir le prix de vente TTC. Exemple : achat 10 euros HT, vente 15 euros TTC : coefficient 1,5.`],
+ [`Taux de marge`,`(Prix de vente HT - prix d'achat HT) / prix d'achat HT x 100. On compare la marge au prix d'achat.`],
+ [`Taux de marque`,`(Prix de vente HT - prix d'achat HT) / prix de vente HT x 100. On compare la marge au prix de vente.`],
+ [`Prix psychologique`,`Un prix qui paraît plus bas. Exemple : 9,99 euros au lieu de 10 euros.`],
+ [`Prix d'alignement`,`On fixe un prix proche de celui des concurrents.`],
+ [`Prix d'écrémage et prix de pénétration`,`Écrémage : prix élevé au lancement pour une clientèle aisée. Pénétration : prix bas pour entrer vite sur le marché.`]],
+ n:[[`Taux de marge ou taux de marque : quelle différence ?`,`C'est quoi ? Les deux mesurent le gain du magasin. Mais on ne divise pas par la même chose. Pour le taux de marge, on divise par le prix d'achat. Pour le taux de marque, on divise par le prix de vente. Le taux de marque est toujours plus petit que 100 %.`,[[`Marge`,`Prix de vente HT - prix d'achat HT.`],[`HT`,`Hors taxe : sans la TVA.`]],`Achat 8 euros HT, vente 12 euros HT. Marge = 4. Taux de marge = 4 / 8 = 50 %. Taux de marque = 4 / 12 = 33,3 %.`],
+ [`Comment fixer un prix de vente`,`C'est quoi ? Pour fixer un prix, je regarde trois choses : ce que coûte le produit (coût d'achat, charges), ce que font les concurrents, et ce que le client accepte de payer. Mon prix doit couvrir mes coûts, donner une marge et rester accepté par le client.`,[[`Coût`,`Ce que le produit me coûte.`],[`Concurrence`,`Les prix des autres magasins.`],[`Demande`,`Ce que les clients acceptent de payer.`]],`J'achète un jus 1,20 euro HT. Les concurrents le vendent 2,50 euros TTC. Je vise 2,40 euros TTC.`]],
+ w:[[`Calculer marge, marque et coefficient`,`Un magasin achète un produit 8 euros HT et le vend 14,40 euros TTC. La TVA est de 20 %.`,[[`Calcule le prix de vente HT.`,`14,40 / 1,20 = 12 euros HT.`,[`J'ai divisé par 1,20`,`J'ai trouvé 12`]],[`Calcule le taux de marge, le taux de marque et le coefficient multiplicateur.`,`Marge = 12 - 8 = 4 euros. Taux de marge = 4 / 8 = 50 %. Taux de marque = 4 / 12 = 33,3 %. Coefficient = 14,40 / 8 = 1,8.`,[`J'ai trouvé 50 % pour la marge`,`J'ai trouvé 33,3 % pour la marque`,`J'ai trouvé 1,8`]]]]],
+ q:[[`Pour le taux de marge, on divise la marge par...`,`Le prix d'achat HT`,[`Le prix de vente HT`,`Le prix TTC`,`Le stock`],`Taux de marge = marge / prix d'achat.`],
+ [`Pour le taux de marque, on divise la marge par...`,`Le prix de vente HT`,[`Le prix d'achat HT`,`Le prix TTC`,`Les charges`],`Taux de marque = marge / prix de vente.`],
+ [`Achat 10 euros HT, vente 15 euros TTC. Le coefficient multiplicateur est...`,`1,5`,[`0,5`,`5`,`1,2`],`15 / 10 = 1,5.`]]},
+gorisque:{
+ f:[[`Risque d'impayé`,`C'est quoi ? Le client ne paie pas sa facture. Pour s'en protéger : vérifier le client, demander un acompte, ou prendre une assurance-crédit.`],
+ [`Acompte`,`Une partie du prix payée à la commande. Elle engage le client et réduit le risque d'impayé.`],
+ [`Assurance-crédit`,`Un contrat qui rembourse une partie des factures non payées par les clients.`],
+ [`Réserve de propriété`,`Une clause du contrat : le vendeur reste propriétaire du produit tant qu'il n'est pas payé.`],
+ [`Risque de change`,`Risque de perdre de l'argent quand on achète ou vend en monnaie étrangère, car le taux peut changer.`],
+ [`Prévention et couverture`,`Prévention : agir avant pour éviter le risque. Couverture : se protéger financièrement si le risque arrive, par exemple avec une assurance.`]],
+ n:[[`Se protéger d'un client qui ne paie pas`,`C'est quoi ? Un impayé, c'est une facture que le client ne paie pas. Le risque existe pour toute entreprise qui vend à crédit. On peut l'éviter en vérifiant le client avant de vendre, en demandant un acompte, ou en relançant vite quand le paiement est en retard.`,[[`Relance`,`Un message ou appel pour demander le paiement.`],[`Impayé`,`Une facture non payée à la date prévue.`]],`Un traiteur demande 30 % d'acompte pour un buffet de 1 000 euros : il reçoit 300 euros tout de suite.`],
+ [`Prévenir ou couvrir un risque ?`,`C'est quoi ? Prévenir, c'est faire en sorte que le problème n'arrive pas, par exemple contrôler les dates des produits. Couvrir, c'est avoir une protection si le problème arrive, par exemple une assurance. Une bonne entreprise fait les deux.`,[[`Prévention`,`Actions avant le problème.`],[`Couverture`,`Protection après le problème.`]],`Contrôler les prises électriques : prévention. Souscrire une assurance incendie : couverture.`]],
+ w:[[`Un client ne paie pas`,`Un restaurant doit 2 000 euros à un fournisseur depuis 45 jours après l'échéance.`,[[`Écris les actions du fournisseur, dans l'ordre.`,`1) Je relance par téléphone ou mail. 2) J'envoie une lettre de relance. 3) J'envoie une mise en demeure. 4) Si rien ne change, je passe par un huissier ou la justice. Je peux aussi demander les pénalités de retard et l'indemnité forfaitaire de 40 euros.`,[`J'ai écrit plusieurs étapes dans l'ordre`,`J'ai commencé par une relance simple`,`J'ai parlé des pénalités ou d'une action en justice`]],[`Comment éviter ce problème la prochaine fois ?`,`Je demande un acompte, je vérifie le client, je raccourcis le délai de paiement, ou je prends une assurance-crédit.`,[`J'ai proposé au moins deux moyens`]]]]],
+ q:[[`Qu'est-ce qu'un acompte ?`,`Une partie du prix payée à la commande`,[`Un rabais`,`Un remboursement`,`Une taxe`],`Il engage le client.`],
+ [`La clause de réserve de propriété veut dire que...`,`Le vendeur reste propriétaire jusqu'au paiement`,[`Le client est propriétaire tout de suite`,`Le produit est gratuit`,`Le produit ne peut pas être revendu`],`Elle protège le vendeur.`],
+ [`Contrôler les dates des produits est...`,`Une action de prévention`,[`Une couverture`,`Une assurance`,`Une taxe`],`On évite le problème avant qu'il arrive.`]]},
+goprev:{
+ f:[[`Série chronologique`,`C'est quoi ? Des chiffres rangés dans l'ordre du temps. Exemple : les ventes de chaque mois pendant 3 ans.`],
+ [`Tendance (trend)`,`Le sens général d'une série : elle monte, elle descend, ou elle reste stable. On l'observe sans les petites variations.`],
+ [`Variations saisonnières`,`Les hausses et les baisses qui reviennent à la même période chaque année. Exemple : les glaces se vendent plus l'été.`],
+ [`Coefficient saisonnier`,`Valeur d'une période divisée par la moyenne. Si le coefficient est supérieur à 1, cette période vend plus que la moyenne.`],
+ [`Moyenne mobile`,`La moyenne de plusieurs périodes qui se suivent. Elle lisse les variations pour mieux voir la tendance.`],
+ [`Prévision des ventes`,`Estimer les ventes futures à partir des ventes passées, pour mieux commander et organiser le travail.`]],
+ n:[[`La tendance et la saisonnalité`,`C'est quoi ? Pour prévoir les ventes, on sépare deux choses. La tendance : est-ce que les ventes montent ou baissent sur plusieurs années ? La saisonnalité : est-ce que certains mois vendent toujours plus ? En les combinant, on prévoit mieux.`,[[`Tendance`,`Le sens général.`],[`Saisonnalité`,`Les variations qui reviennent chaque année.`]],`Un magasin vend de plus en plus d'année en année (tendance), et vend toujours plus en décembre (saisonnalité).`],
+ [`La moyenne mobile pas à pas`,`C'est quoi ? Pour lisser les chiffres, on fait la moyenne de 3 mois qui se suivent, puis on avance d'un mois et on recommence. Cela enlève les petits écarts et montre la direction.`,[[`Lisser`,`Rendre les chiffres plus réguliers.`]],`Ventes : 100, 120, 110. Moyenne mobile = (100 + 120 + 110) / 3 = 110.`]],
+ w:[[`Calculer une moyenne mobile`,`Les ventes mensuelles d'un magasin sont : 100, 120, 110, 130, 140.`,[[`Calcule les moyennes mobiles sur 3 mois.`,`(100 + 120 + 110) / 3 = 110. (120 + 110 + 130) / 3 = 120. (110 + 130 + 140) / 3 = 126,7.`,[`J'ai fait des groupes de 3 mois`,`J'ai trouvé 110, 120 et 126,7`]],[`Que montre cette série ?`,`Une tendance à la hausse : 110, 120 puis 126,7.`,[`J'ai dit que les ventes montent`]]]]],
+ q:[[`Que montre une moyenne mobile ?`,`La tendance, sans les petites variations`,[`Le total des ventes`,`Le prix moyen`,`Le stock`],`Elle lisse les chiffres.`],
+ [`Un coefficient saisonnier de 1,3 veut dire que...`,`La période vend 30 % de plus que la moyenne`,[`La période vend 30 % de moins`,`Les ventes sont stables`,`Le prix est trop haut`],`Au-dessus de 1, la période vend plus.`],
+ [`Les glaces se vendent plus l'été : c'est...`,`Une variation saisonnière`,[`Une tendance`,`Un impayé`,`Une marge`],`Elle revient chaque année.`]]},
+gobudget:{
+ f:[[`Budget`,`C'est quoi ? Un plan chiffré de ce qu'on prévoit de gagner et de dépenser sur une période (mois, année).`],
+ [`Budget des ventes`,`La prévision du chiffre d'affaires. C'est le premier budget, car les autres en dépendent.`],
+ [`Budget des approvisionnements`,`Combien de produits acheter, quand, et pour quel prix, pour pouvoir vendre ce qui est prévu.`],
+ [`Budget de trésorerie`,`La prévision de l'argent qui entre et qui sort chaque mois. Il montre les mois où il peut manquer de l'argent.`],
+ [`Écart`,`La différence entre le réel et le prévu. Écart = réel - prévu.`],
+ [`Contrôle budgétaire`,`Comparer régulièrement le budget et la réalité pour comprendre les écarts et corriger.`]],
+ n:[[`Pourquoi faire un budget ?`,`C'est quoi ? Un budget permet de prévoir et de ne pas être surpris. On sait combien on va vendre, acheter, et dépenser. Ensuite, on compare avec ce qui s'est vraiment passé. C'est comme un budget personnel, mais pour le magasin.`,[[`Prévu`,`Ce qu'on a calculé à l'avance.`],[`Réalisé`,`Ce qui s'est vraiment passé.`]],`Je prévois 50 000 euros de ventes en mars. Je réalise 46 000 euros.`],
+ [`Calculer et lire un écart`,`C'est quoi ? L'écart est la différence entre le réel et le prévu. Pour des ventes, un écart positif est favorable. Pour des charges, un écart positif est défavorable, car on a dépensé plus que prévu.`,[[`Écart favorable`,`Bon pour le résultat.`],[`Écart défavorable`,`Mauvais pour le résultat.`]],`Ventes prévues 50 000, réelles 46 000 : écart de -4 000, soit -8 %. Il est défavorable.`]],
+ w:[[`Calculer des écarts`,`Ventes prévues : 50 000 euros. Ventes réelles : 46 000 euros. Charges prévues : 30 000 euros. Charges réelles : 32 000 euros.`,[[`Calcule l'écart sur les ventes, en euros et en pourcentage.`,`46 000 - 50 000 = -4 000 euros. -4 000 / 50 000 x 100 = -8 %. Défavorable.`,[`J'ai fait réel moins prévu`,`J'ai trouvé -4 000 et -8 %`,`J'ai dit défavorable`]],[`Calcule l'écart sur les charges et dis s'il est favorable.`,`32 000 - 30 000 = +2 000 euros. Pour une charge, dépenser plus que prévu est défavorable.`,[`J'ai trouvé +2 000`,`J'ai dit défavorable`]]]]],
+ q:[[`Comment calcule-t-on un écart ?`,`Réel - prévu`,[`Prévu - réel`,`Réel + prévu`,`Réel x prévu`],`On compare ce qui s'est passé avec ce qui était prévu.`],
+ [`Quel budget montre les moments où il manque de l'argent ?`,`Le budget de trésorerie`,[`Le budget des ventes`,`Le budget des achats`,`Le budget du personnel`],`Il suit l'argent qui entre et sort.`],
+ [`Quel budget fait-on en premier ?`,`Le budget des ventes`,[`Le budget de trésorerie`,`Le budget des impôts`,`Le budget du stock`],`Les autres dépendent des ventes prévues.`]]},
+goemp:{
+ f:[[`Investissement`,`C'est quoi ? Une dépense importante pour un bien qui sert longtemps. Exemple : acheter un camion, une caisse enregistreuse, des meubles de rayon.`],
+ [`Amortissement`,`Une façon de répartir le coût d'un bien sur plusieurs années, car il perd de la valeur en vieillissant. Amortissement linéaire = prix / durée de vie.`],
+ [`Capacité d'autofinancement (CAF)`,`L'argent que l'entreprise garde grâce à son activité pour financer ses projets. CAF = résultat net + amortissements (version simple).`],
+ [`Emprunt`,`De l'argent prêté par la banque, que l'on rembourse avec des intérêts. On devient propriétaire du bien.`],
+ [`Crédit-bail (leasing)`,`On loue le bien avec une option pour l'acheter à la fin. On paie des loyers.`],
+ [`Plan de financement`,`Un tableau qui montre à quoi sert l'argent (les achats d'investissements) et d'où il vient (apport, emprunt, autofinancement).`]],
+ n:[[`Emprunt ou crédit-bail ?`,`C'est quoi ? Pour acheter un gros matériel, on a deux choix. Avec l'emprunt, la banque prête l'argent et le bien nous appartient tout de suite. Avec le crédit-bail, on loue le bien et on décide à la fin de l'acheter ou non. Le crédit-bail demande moins d'argent au départ.`,[[`Propriétaire`,`La personne à qui appartient le bien.`],[`Loyer`,`Somme payée régulièrement pour utiliser un bien.`]],`Une machine de 12 000 euros : je l'achète avec un prêt, ou je la loue avec option d'achat.`],
+ [`L'amortissement expliqué simplement`,`C'est quoi ? Un équipement perd de la valeur chaque année. On ne compte pas toute la dépense d'un coup. On la répartit sur sa durée de vie. Chaque année, on enregistre une partie : c'est l'amortissement. Le taux linéaire est 100 % divisé par le nombre d'années.`,[[`Durée de vie`,`Le nombre d'années d'utilisation.`],[`Linéaire`,`La même somme chaque année.`]],`Machine à 12 000 euros, 5 ans. Amortissement = 12 000 / 5 = 2 400 euros par an. Taux = 20 %.`]],
+ w:[[`Calculer un amortissement`,`Un magasin achète un meuble frigorifique à 12 000 euros HT. Sa durée de vie est de 5 ans.`,[[`Calcule l'amortissement linéaire par an et le taux.`,`12 000 / 5 = 2 400 euros par an. Taux = 100 / 5 = 20 %.`,[`J'ai divisé par 5`,`J'ai trouvé 2 400`,`J'ai trouvé 20 %`]],[`Donne un avantage de l'emprunt et un avantage du crédit-bail.`,`Emprunt : le bien m'appartient tout de suite. Crédit-bail : je paie peu au départ et je peux changer de matériel.`,[`J'ai donné un avantage pour chaque choix`]]]]],
+ q:[[`L'amortissement sert à...`,`Répartir le coût d'un bien sur plusieurs années`,[`Payer la TVA`,`Rembourser un client`,`Faire un stock`],`Un bien perd de la valeur avec le temps.`],
+ [`Avec le crédit-bail, on...`,`Loue le bien avec une option d'achat`,[`Achète le bien sans payer`,`Reçoit de l'argent`,`Paie des impôts`],`On paie des loyers.`],
+ [`Un matériel de 10 000 euros amorti sur 5 ans : l'annuité est de...`,`2 000 euros`,[`500 euros`,`5 000 euros`,`10 000 euros`],`10 000 / 5 = 2 000.`]]},
+goinv:{
+ f:[[`Flux de trésorerie`,`C'est quoi ? L'argent qu'un investissement rapporte chaque année, en entrées moins sorties.`],
+ [`Délai de récupération`,`Le temps qu'il faut pour que l'investissement soit remboursé par ses gains. Plus il est court, mieux c'est.`],
+ [`Actualisation`,`Calculer ce que vaut aujourd'hui une somme qu'on recevra plus tard. Un euro aujourd'hui vaut plus qu'un euro demain.`],
+ [`VAN (valeur actuelle nette)`,`Somme des flux actualisés moins l'investissement de départ. Si la VAN est positive, le projet est rentable.`],
+ [`TRI (taux de rentabilité interne)`,`Le taux pour lequel la VAN est égale à zéro. Plus il est grand, plus le projet est rentable.`],
+ [`Taux d'actualisation`,`Le taux utilisé pour calculer les flux actuels. Il représente ce que l'argent pourrait rapporter ailleurs.`]],
+ n:[[`Le délai de récupération`,`C'est quoi ? Quand on investit, on veut savoir en combien de temps on récupère l'argent dépensé. On additionne les gains année après année jusqu'à atteindre le montant de départ.`,[[`Gain annuel`,`L'argent rapporté chaque année.`]],`J'investis 10 000. Je gagne 4 000 par an. Après 2 ans : 8 000. Il reste 2 000, soit une demi-année. Délai = 2,5 ans.`],
+ [`La VAN : ce que vaut le projet aujourd'hui`,`C'est quoi ? La VAN compare ce que le projet rapportera, ramené à aujourd'hui, avec ce qu'il coûte. Si la VAN est positive, le projet gagne plus qu'il ne coûte. Si elle est négative, il vaut mieux ne pas le faire.`,[[`Actualiser`,`Ramener une somme future à sa valeur d'aujourd'hui.`]],`Investissement 10 000. Flux de 4 000 pendant 3 ans, taux de 10 %. Flux actualisés : 3 636 + 3 306 + 3 005 = 9 947. VAN = 9 947 - 10 000 = -53 : à peine négative.`]],
+ w:[[`Calculer le délai de récupération`,`Un magasin investit 10 000 euros dans une machine. Elle rapporte 4 000 euros par an.`,[[`Calcule le délai de récupération.`,`Après 2 ans : 8 000 euros. Il reste 2 000 euros, soit 0,5 an. Délai = 2,5 ans, soit 2 ans et 6 mois.`,[`J'ai additionné les gains année par année`,`J'ai trouvé 2,5 ans`]],[`Dis si la VAN positive est un bon signe.`,`Oui : une VAN positive veut dire que le projet rapporte plus qu'il ne coûte, en tenant compte du temps.`,[`J'ai dit que oui`,`J'ai expliqué ce que veut dire VAN positive`]]]]],
+ q:[[`Une VAN positive signifie que le projet est...`,`Rentable`,[`Perdant`,`Gratuit`,`Interdit`],`Il rapporte plus qu'il ne coûte.`],
+ [`Que mesure le délai de récupération ?`,`Le temps pour récupérer l'argent investi`,[`Le temps de livraison`,`La durée du contrat`,`Le temps de stockage`],`Plus il est court, mieux c'est.`],
+ [`Pourquoi actualise-t-on les flux ?`,`Car un euro aujourd'hui vaut plus qu'un euro demain`,[`Car les prix baissent`,`Car il y a des impôts`,`Car la banque l'exige`],`L'argent futur vaut moins.`]]},
+goperf:{
+ f:[[`Indicateur de performance`,`C'est quoi ? Un chiffre qui mesure si l'entreprise va bien. Exemples : chiffre d'affaires, taux de marge, panier moyen.`],
+ [`Tableau de bord`,`Un document qui rassemble les principaux indicateurs pour suivre l'activité facilement.`],
+ [`Panier moyen`,`Le montant moyen dépensé par client. Formule : chiffre d'affaires / nombre de tickets.`],
+ [`Chiffre d'affaires au mètre carré`,`Les ventes divisées par la surface du magasin. Il montre si l'espace est bien utilisé.`],
+ [`Taux de transformation`,`La part des visiteurs qui achètent. Formule : nombre d'acheteurs / nombre de visiteurs x 100.`],
+ [`Rentabilité commerciale`,`Ce que rapportent les ventes en bénéfice. Formule : résultat / chiffre d'affaires x 100.`]],
+ n:[[`À quoi sert un tableau de bord ?`,`C'est quoi ? Un tableau de bord, c'est comme le tableau de bord d'une voiture : il montre la vitesse, l'essence, les alertes. Pour un magasin, il montre les ventes, la marge, le stock, les erreurs. On voit vite si tout va bien ou si on doit agir.`,[[`Indicateur`,`Un chiffre à suivre.`],[`Alerte`,`Un signal quand quelque chose va mal.`]],`Chaque lundi, le responsable regarde les ventes de la semaine, la marge et les ruptures, et décide quoi corriger.`],
+ [`Panier moyen et chiffre d'affaires au m²`,`C'est quoi ? Le panier moyen montre ce que dépense un client en moyenne. Le chiffre d'affaires au m² montre si l'espace est bien utilisé. Deux magasins peuvent avoir le même chiffre d'affaires mais pas la même performance.`,[[`Ticket`,`Une vente à la caisse.`],[`Surface de vente`,`La partie du magasin où les clients circulent et achètent.`]],`Chiffre d'affaires 300 000. 12 000 tickets. Panier moyen = 25 euros. Surface 150 m². CA au m² = 2 000 euros.`]],
+ w:[[`Calculer des indicateurs`,`Un magasin fait 300 000 euros de chiffre d'affaires par an, avec 12 000 tickets et 150 m² de surface de vente.`,[[`Calcule le panier moyen.`,`300 000 / 12 000 = 25 euros.`,[`J'ai divisé le CA par le nombre de tickets`,`J'ai trouvé 25`]],[`Calcule le chiffre d'affaires au mètre carré.`,`300 000 / 150 = 2 000 euros par m².`,[`J'ai divisé par la surface`,`J'ai trouvé 2 000`]]]]],
+ q:[[`Comment calcule-t-on le panier moyen ?`,`Chiffre d'affaires / nombre de tickets`,[`Chiffre d'affaires x tickets`,`Marge / ventes`,`Stock / ventes`],`C'est la dépense moyenne par client.`],
+ [`Un tableau de bord sert à...`,`Suivre les principaux indicateurs`,[`Payer les salaires`,`Fabriquer les produits`,`Calculer la TVA`],`Il donne une vue rapide de l'activité.`],
+ [`100 visiteurs, 20 acheteurs : taux de transformation ?`,`20 %`,[`5 %`,`80 %`,`120 %`],`20 / 100 x 100 = 20 %.`]]}
+};
+let nf=0,nn=0,nw=0,nq=0;
+Object.keys(NEW).forEach(k=>{
+  const d=NEW[k];if(!TH[k])return;
+  const have=new Set(FC.filter(x=>x.cat===k).map(x=>String(x.f).toLowerCase()));
+  d.f.forEach(a=>{if(!have.has(a[0].toLowerCase())){FC.push(F(k,a[0],a[1]));nf++;}});
+  d.n.forEach((a,i)=>{
+    const g={c:k,id:'gox-'+k+'-'+i,t:a[0],rx:new RegExp((a[0].match(/[A-ZÀ-Ý]{3,}|[A-Za-zÀ-ÿ]{5,}/g)||[]).filter(w=>!/^(expliqu|simplement|pourquoi|comment|quelle|quand|diff|calcul|comprendre|ordre|documents|commande|paiement|pas|faire|projet|aujourd)/i.test(w)).slice(0,3).join('|')||'zzzzz','i'),p:a[1],l:a[2],v:[{k:'ex',t:'Exemple simple',x:a[3]}]};
+    GLOSS.push(g);GL[g.id]=g;nn++;
+  });
+  d.w.forEach(w=>{WEX.push({cat:k,t:w[0],ctx:w[1],qs:w[2].map(q=>({q:q[0],model:q[1],crit:q[2]}))});nw++;});
+  d.q.forEach(a=>{QS.push(Q(k,a[0],a[1],a[2],a[3]));nq++;});
+});
+const RXO={'gox-godoc-0':/bon de commande|bon de livraison|devis/i,'gox-godoc-1':/facture rectificative|un avoir|avoir de/i,'gox-gocycle-1':/besoin de financement|manque d'argent/i,'gox-gores-0':/compte de résultat|résultat net/i,'gox-gorisque-0':/impay|acompte|relance/i,'gox-goprix-1':/fixer un prix|prix de vente/i,'gox-goperf-1':/panier moyen|au m/i};
+Object.keys(RXO).forEach(k=>{if(GL[k])GL[k].rx=RXO[k];});
+window.__GONEW=[nf,nn,nw,nq];
+})();
+
 const ALLQ=QS.concat(TF);
 const lastOf=x=>S.q[x.id]?S.q[x.id].last:null;
 const isCur=k=>!S.cur||S.cur[k]!==false;
@@ -9114,6 +9304,8 @@ function stop(){if(timer){clearInterval(timer);timer=null;}if(adv){clearTimeout(
 
 /* ---------------- Icônes ---------------- */
 const ICONS={
+pickw:'<path d="M3.5 6.5l1.8 1.8 3-3.3"/><path d="M3.5 14.5l1.8 1.8 3-3.3"/><path d="M12 7h9M12 15h9"/><path d="M3.5 21h17" opacity=".0"/>',
+revp:'<path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.3 6.8 19l1-5.8-4.2-4.1 5.8-.8z"/>',
 quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7"/><path d="M12 17h.01"/>',
 write:'<path d="M6 3h8l4 4v6"/><path d="M6 3v18h6"/><path d="M9 9h5M9 13h3"/><path d="M15 21l1-4 5-5 2 2-5 5z"/>',
 vf:'<path d="M3 12l3 3 5-6"/><path d="M14 7l6 6m0-6l-6 6"/>',
@@ -9408,10 +9600,8 @@ function home(){
     ['quiz','Quiz QCM','10 questions, une seule bonne réponse',nq>0],
     ['vf','Vrai ou faux','10 affirmations à trancher',nt>0],
     ['cards','Cartes mémoire',nf+' fiches à retourner et à noter',nf>0],
-    ['sers','Choisir une série de mots','Des séries de 10 mots : tu écris la définition de chacun',nlex>0],
-    ['defw','Écrire la définition','Le mot s\'affiche : tu écris ta définition, puis tu compares',nlex>0],
     ['pickw','Choisir mes mots',pickN()+' choisi'+(pickN()>1?'s':'')+' sur '+nlex,nlex>0],
-    ['defp','Réviser mes mots choisis',pickN()?pickN()+' mot'+(pickN()>1?'s':'')+' à écrire':'Choisis d\'abord tes mots',nlex>0&&pickN()>0],
+    ['revp','Réviser mes mots choisis',pickN()?pickN()+' mot'+(pickN()>1?'s':'')+' : définition ou cartes mémoire':'Choisis d\'abord tes mots',nlex>0&&pickN()>0],
     ['lecon','La TVA expliquée','HT, TTC, coefficient : le cours illustré',true],
     ['remises','Remises et réductions','Remise, rabais, ristourne, escompte : exercices',true],
     ['tva','TVA et prix','HT, TTC, taux, remises, coefficient',true],
@@ -9457,7 +9647,7 @@ function home(){
     ['Se tester','Pour vérifier où tu en es sur tous tes cours de conseiller de vente.',['timed','exam','errors']]
   ]:[
     ['Comprendre','Les notions expliquées simplement, et les formules avec exemples.',['vid','gloss','formules']],
-    ['Réviser (thème choisi)','Questions et cartes sur tes cours de BTS MCO.',['quiz','vf','cards',...(nlex?['sers','defw','pickw','defp']:[]),'match','sit','write']],
+    ['Réviser (thème choisi)','Questions et cartes sur tes cours de BTS MCO.',['quiz','vf','cards',...(nlex?['pickw','revp']:[]),'match','sit','write']],
     ['Calculs','Stock moyen, rotation, CMP, PEPS, Wilson, congés, ordonnancement MPM.',['tabx','tables','stocks','conges','mpm','gocalc','cpl','cst','cmk','cfi','cme','cca','ccr','cco','cpx','cvt','cun','cdl','clg','cim','cmix']],
     ['Se tester (thème choisi)','Pour vérifier où tu en es.',['timed','exam','errors']]
   ];
@@ -9493,7 +9683,7 @@ const _ses=sesGet(),_dn=sesDone(),_p=planToday(),_th2=_p.ch?xTh(_p.ch[2]):null;
   <button class="link ftreg" data-a="ftreg" aria-expanded="${!!S.ftreg}">${S.ftreg?'Masquer le réglage':'Régler la durée'}</button>
   ${S.ftreg?`<div class="ftrow" role="group" aria-label="Durée de travail">${[15,25,40,50].map(m=>`<button class="chipf${_fw===m?' on':''}" data-a="ftset" data-v="w:${m}" aria-pressed="${_fw===m}">${m} min</button>`).join('')}<span class="ftl">de travail</span></div>
   <div class="ftrow" role="group" aria-label="Durée de pause">${[5,10,15].map(m=>`<button class="chipf${_fb===m?' on':''}" data-a="ftset" data-v="b:${m}" aria-pressed="${_fb===m}">${m} min</button>`).join('')}<span class="ftl">de pause</span></div>`:''}</section>`;
-  const calmGroups=[['Pour travailler ce cours','Les modes essentiels, sans le reste.',['gloss','vid','quiz','vf','cards',...(nlex?['sers','defw','pickw','defp']:[]),'write','sit']]];
+  const calmGroups=[['Pour travailler ce cours','Les modes essentiels, sans le reste.',['gloss','vid','quiz','vf','cards',...(nlex?['pickw','revp']:[]),'write','sit']]];
   const blancBtn0=sp==='mco'?`<div class="blancwrap"><button class="blanc" data-a="blanc" aria-label="Fiche examen blanc : tout le cours de Management"><svg class="bheart" viewBox="0 0 100 92" aria-hidden="true"><rect x="6" y="6" width="88" height="80" rx="16" fill="#E98C78" stroke="#5E6444" stroke-width="4" stroke-linejoin="round"/></svg><span class="btxt"><b>Examen blanc</b><small>Management · 32 questions · /20${S.best.blanc!=null?' · record '+fmt(S.best.blanc,1):''}</small></span></button></div>`:'';
   app.innerHTML=`
   <header class="hero">
@@ -9563,8 +9753,9 @@ function startMode(m){markSes(m);logWork();
   stop();
   const th=blancOn?xTh(Object.keys(TH).filter(k=>/^mg/.test(k))):S.theme;
   if(m==='cards')return startCards();
-  if(m==='sers')return startSeries();
   if(m==='defw')return startDef(false);
+  if(m==='revp')return startRev();
+  if(m==='cardp')return startCards(true);
   if(m==='defp')return startDef(true);
   if(m==='pickw')return startPick();
   if(m==='calc')return startCalc('calc');
@@ -9866,22 +10057,24 @@ function startLecon(){
 }
 
 /* ---------------- Flashcards ---------------- */
-function startCards(){
-  const items=FC.filter(x=>inTheme(x,S.theme));
-  if(!items.length){home();return;}
+function startCards(only){
+  if(!S.pick)S.pick={};
+  let items=FC.filter(x=>inTheme(x,S.theme));
+  if(only===true)items=lexItems(S.theme).filter(x=>S.pick[x.id]);
+  if(!items.length){if(only===true)return startDef(true);home();return;}
   const unk=shuffle(items.filter(c=>S.fc[c.id]!==1));
   const kn=shuffle(items.filter(c=>S.fc[c.id]===1));
-  deck={queue:unk.concat(kn),total:items.length,seen:0,flipped:false};
+  deck={queue:unk.concat(kn),total:items.length,seen:0,flipped:false,only:only===true};
   cardStep();
 }
 function cardStep(){
   const c=deck.queue[0];
   if(!c){
-    app.innerHTML=`<section class="card result"><p class="tag">Cartes mémoire</p><p class="big num">${deck.total} / ${deck.total}</p><p class="sub">Toutes les cartes de cette série sont notées « je savais ».</p><div class="actions"><button class="primary" data-a="start" data-v="cards">Recommencer</button><button class="ghost" data-a="home">${homeLbl()}</button></div></section>`;
+    app.innerHTML=`<section class="card result"><p class="tag">Cartes mémoire</p><p class="big num">${deck.total} / ${deck.total}</p><p class="sub">Toutes les cartes de cette série sont notées « je savais ».</p><div class="actions"><button class="primary" data-a="start" data-v="${deck.only?'cardp':'cards'}">Recommencer</button><button class="ghost" data-a="home">${homeLbl()}</button></div></section>`;
     return;
   }
   app.innerHTML=`
-  <div class="top"><button class="link" data-a="quit">Quitter</button><div class="count">Cartes mémoire</div><div class="count num">${deck.queue.length} restantes</div></div>
+  <div class="top"><button class="link" data-a="quit">Quitter</button><div class="count">${deck.only?'Mes mots choisis':'Cartes mémoire'}</div><div class="count num">${deck.queue.length} restantes</div></div>
   <div class="bar"><i style="width:${(deck.total-deck.queue.length)/deck.total*100}%"></i></div>
   <section class="card flash ${deck.flipped?'is-back':''}">
     <p class="tag">${esc(TH[c.cat])}</p>
@@ -9890,6 +10083,74 @@ function cardStep(){
   </section>`;
   const f=$('[data-a="flip"]')||$('[data-a="know"]');if(f)f.focus();
 }
+
+/* ---------------- Nouveaux exercices écrits (tous les cours) ---------------- */
+(function(){
+const X=(cat,t,ctx,qs)=>WEX.push({cat,t,ctx,qs:qs.map(a=>({q:a[0],model:a[1],crit:a[2]}))});
+/* VENTE */
+X('vvente','Répondre à « C\'est trop cher »','Une cliente regarde un jus de fruits local à 4,50 euros. Elle dit : « C\'est trop cher ! ».',[
+['Écris ta réponse en 4 temps : écouter, reformuler, argumenter, proposer.','1) J\'écoute sans l\'interrompre. 2) Je reformule : « Si je comprends bien, le prix vous étonne. » 3) J\'argumente sur la valeur : « Il est fait avec des fruits de la région, sans sucre ajouté, et la bouteille dure plus longtemps qu\'un jus ordinaire. » 4) Je propose : « Vous pouvez aussi essayer le petit format à 2,50 euros pour goûter. »',['J\'ai écouté puis reformulé avant de répondre','J\'ai donné au moins un argument sur la qualité ou l\'avantage','Je n\'ai pas baissé le prix tout de suite','J\'ai fini par une proposition']],
+['Pourquoi ne faut-il pas baisser le prix tout de suite ?','Parce que si je baisse le prix sans argumenter, le client pense que le produit ne vaut pas son prix et je perds de la marge. Je dois d\'abord montrer la valeur du produit. Si je fais une concession, je demande une contrepartie : par exemple une quantité plus grande.',['J\'ai parlé de la perte de marge','J\'ai parlé de la valeur du produit','J\'ai parlé de la contrepartie']]]);
+X('vvente','Découvrir le besoin du client','Un client entre dans un magasin de sport et dit : « Je cherche des chaussures ».',[
+['Écris 4 questions ouvertes pour découvrir son besoin.','1) « Pour quel sport ou quelle activité en avez-vous besoin ? » 2) « Où allez-vous les utiliser ? » 3) « Avez-vous déjà un modèle que vous aimez ? » 4) « Quel budget avez-vous prévu ? » Une question ouverte commence par qui, quoi, où, quand, comment, pourquoi. Elle ne se répond pas par oui ou non.',['Mes 4 questions sont ouvertes (pas de oui ou non)','J\'ai demandé l\'usage','J\'ai demandé le budget']],
+['Écris la phrase de reformulation que tu dis après ses réponses.','« Si je comprends bien, vous cherchez des chaussures de running pour courir 3 fois par semaine en ville, avec un budget de 80 euros. C\'est bien cela ? » La reformulation montre au client que je l\'ai compris et me permet de vérifier.',['J\'ai commencé par « Si je comprends bien »','J\'ai redit ses besoins avec mes mots','J\'ai fini par une question pour vérifier']]]);
+X('vsatis','Traiter une réclamation','Un client revient avec un yaourt dont la date est dépassée. Il est en colère.',[
+['Écris les étapes pour traiter sa réclamation.','1) J\'écoute calmement sans me justifier. 2) Je m\'excuse : « Je suis désolé pour ce problème. » 3) Je reformule pour montrer que j\'ai compris. 4) Je propose une solution : remplacer le produit ou le rembourser. 5) Je vérifie qu\'il est satisfait. 6) Je préviens le responsable pour retirer les produits du rayon.',['J\'ai écouté sans me justifier','Je me suis excusé','J\'ai proposé une solution claire','J\'ai pensé à prévenir pour éviter que ça recommence']]]);
+X('vcom','Écrire un SMS de promotion','Le magasin fait -20 % sur les fruits ce samedi. Tu dois écrire un SMS court aux clients fidèles.',[
+['Écris le SMS (3 phrases maximum).','« Bonjour Mme Martin, ce samedi, profitez de -20 % sur tous les fruits de saison. Offre valable de 9 h à 19 h dans votre magasin. À samedi ! » Un bon message dit qui parle, quel avantage, jusqu\'à quand, et il donne envie de venir.',['Il y a le nom ou un bonjour personnalisé','Il y a l\'avantage (-20 %)','Il y a la date ou l\'heure limite','Il est court et poli']]]);
+X('vconc','Conclure la vente','Un client a posé plusieurs questions sur une machine à café et dit : « Elle est belle, elle me plaît ».',[
+['Quels sont les signes que le client est prêt à acheter ?','Il pose des questions sur la livraison ou le paiement, il touche et prend le produit, il dit qu\'il aime, il revient sur le prix ou la garantie. Ce sont des signaux d\'achat.',['J\'ai cité au moins deux signes','J\'ai parlé de questions du client ou de son comportement']],
+['Écris une phrase pour conclure.','« Je vous mets la machine de côté et je vous prépare la garantie ? Vous payez par carte ou en espèces ? » On pose une question simple qui suppose que le client a choisi.',['Ma phrase propose une action claire','Elle demande une décision ou un mode de paiement']]]);
+/* ANIMATION DE L'OFFRE */
+X('aoepr','Mettre un produit en tête de gondole','Le magasin veut vendre beaucoup de chocolats pour Noël.',[
+['Explique ce qu\'est une tête de gondole et pourquoi on y met les produits en promotion.','La tête de gondole est le bout d\'un meuble de rayon, en bout d\'allée. Les clients la voient en arrivant et elle est très passante. C\'est une zone chaude. On y met les produits en promotion ou à pousser pour les vendre plus vite.',['J\'ai dit que c\'est le bout du rayon','J\'ai dit qu\'elle est très vue','J\'ai dit qu\'on y met les promotions ou produits à pousser']],
+['Cite trois éléments pour la rendre attractive.','Un affichage clair avec le prix, un décor de saison (PLV), des produits bien alignés et pleins (facing), un éclairage ou une couleur qui attire.',['J\'ai cité trois éléments','J\'ai parlé de l\'affichage du prix']]]);
+X('aosens','Placer les produits dans le rayon','Dans un rayon de céréales, les produits pour enfants sont en haut et les produits chers sont en bas.',[
+['Pourquoi cette organisation est-elle un problème ?','Les produits pour enfants doivent être à leur hauteur de vue, donc plus bas, pour que les enfants les voient. Les produits chers ou à pousser doivent être au niveau des yeux ou des mains, car ils sont mieux vus et plus achetés. En bas, on vend moins.',['J\'ai parlé de la hauteur des yeux','J\'ai parlé des produits à pousser','J\'ai proposé de les échanger']]]);
+X('aoc1','Organiser une animation commerciale','Le magasin veut organiser une dégustation de fromages un samedi.',[
+['Écris le plan de l\'animation : objectif, cible, lieu, durée, budget, résultat attendu.','Objectif : faire connaître et vendre le fromage local. Cible : les familles qui viennent le samedi. Lieu : près de l\'entrée ou du rayon fromage. Durée : de 10 h à 17 h. Budget : produits offerts et décoration, environ 100 euros. Résultat : 30 fromages vendus de plus que d\'habitude.',['J\'ai écrit un objectif clair','J\'ai écrit la cible','J\'ai donné un lieu et une durée','J\'ai prévu un résultat chiffré']]]);
+X('aoc3','Mesurer l\'efficacité d\'une promotion','Pendant une semaine, un magasin fait -30 % sur les gâteaux. Avant : 800 euros de ventes par semaine. Pendant : 1 100 euros. La marge par gâteau a baissé.',[
+['Calcule l\'évolution des ventes en pourcentage.','(1 100 - 800) / 800 x 100 = 37,5 %. Les ventes ont augmenté de 37,5 %.',['J\'ai fait nouvelle valeur moins ancienne valeur','J\'ai divisé par l\'ancienne valeur','J\'ai trouvé 37,5 %']],
+['Pourquoi ne faut-il pas regarder seulement les ventes ?','Parce que la marge est plus faible avec la promotion. Il faut regarder le bénéfice, pas seulement le chiffre d\'affaires. Il faut aussi voir si les clients ont acheté d\'autres produits en plus.',['J\'ai parlé de la marge','J\'ai parlé du bénéfice ou des autres achats']]]);
+/* GESTION OPERATIONNELLE */
+X('gostock','Éviter la rupture de stock','Un magasin manque souvent de lait le week-end.',[
+['Explique ce qu\'est une rupture de stock et ses conséquences.','Une rupture de stock, c\'est quand un produit n\'est plus disponible en rayon. Le client part sans acheter, ou va chez un concurrent. Le magasin perd des ventes et de l\'image.',['J\'ai défini la rupture','J\'ai donné une conséquence (vente perdue, client déçu)']],
+['Propose trois actions pour l\'éviter.','1) Garder un stock de sécurité. 2) Commander plus tôt, avant le week-end, avec un point de commande. 3) Suivre les ventes pour prévoir (jours forts) et compter le stock chaque semaine.',['J\'ai proposé trois actions','J\'ai parlé du stock de sécurité ou du point de commande']]]);
+X('gocout','Expliquer comment fixer un prix de vente','Un magasin achète un pot de confiture 2 euros hors taxe et veut une marge de 1 euro. La TVA est de 5,5 %.',[
+['Calcule le prix de vente hors taxe puis TTC.','Prix de vente HT = 2 + 1 = 3 euros. TTC = 3 x 1,055 = 3,165, donc environ 3,17 euros. On arrondit à 3,20 euros pour l\'affichage.',['J\'ai additionné l\'achat et la marge','J\'ai multiplié par 1,055','J\'ai fait attention à l\'arrondi']]]);
+X('gobilan','Comprendre un bilan','Une entreprise a un local, des stocks, de l\'argent en banque, et un emprunt.',[
+['Classe ces éléments : actif ou passif ?','Actif (ce que l\'entreprise possède) : le local, les stocks, l\'argent en banque. Passif (ce qu\'elle doit ou ses ressources) : l\'emprunt. L\'actif doit être égal au passif.',['Local, stocks et banque sont dans l\'actif','L\'emprunt est dans le passif']]]);
+X('goinv','Comprendre la démarque','Un magasin compte moins de produits que prévu à l\'inventaire.',[
+['Explique la démarque connue et inconnue, avec un exemple pour chacune.','Démarque connue : la perte qu\'on connaît, comme les produits périmés jetés ou cassés. Démarque inconnue : la perte qu\'on ne peut pas expliquer, comme le vol ou les erreurs de caisse. Pour l\'éviter, on contrôle les dates, on surveille les rayons et on forme l\'équipe.',['J\'ai défini la démarque connue avec un exemple','J\'ai défini la démarque inconnue avec un exemple','J\'ai proposé une solution']]]);
+/* MANAGEMENT */
+X('mgentretien','Préparer un entretien de recrutement','Tu dois recruter un vendeur pour un week-end sur deux.',[
+['Écris 4 questions à poser au candidat.','1) « Parlez-moi de vos expériences en vente. » 2) « Pourquoi voulez-vous travailler chez nous ? » 3) « Quelles sont vos disponibilités ? » 4) « Comment réagiriez-vous si un client se plaint ? » Je ne pose jamais de question sur la vie privée, la religion, les opinions ou une grossesse : c\'est interdit.',['Mes questions portent sur le travail','J\'ai demandé les disponibilités','Je n\'ai pas posé de question interdite']]]);
+X('mgreunion','Animer une réunion d\'équipe de 15 minutes','Le magasin commence une opération promotion lundi.',[
+['Écris le déroulé de la réunion.','1) Je dis l\'objectif (2 min). 2) Je présente les produits et les prix (5 min). 3) Je donne les tâches à chacun (4 min). 4) Je laisse les questions (3 min). 5) Je résume et je dis qui fait quoi (1 min).',['J\'ai prévu le but, le contenu et les questions','J\'ai donné le temps de chaque partie','J\'ai fini par un résumé']]]);
+X('mgconflit','Gérer un conflit dans l\'équipe','Deux vendeurs se disputent parce que l\'un dit que l\'autre ne range pas son rayon.',[
+['Écris les étapes pour résoudre le conflit.','1) Je parle à chacun, seul, et j\'écoute. 2) Je cherche la cause réelle : manque de règles, de temps. 3) Je réunis les deux dans un lieu calme. 4) Je fixe une règle claire : qui range quoi et quand. 5) Je vérifie quelques jours plus tard.',['J\'ai écouté chacun','J\'ai cherché la cause','J\'ai fixé une règle claire','J\'ai prévu un suivi']]]);
+X('mgstim','Motiver un salarié','Une vendeuse est moins motivée depuis quelques semaines.',[
+['Donne trois moyens de la motiver, financiers et non financiers.','Financier : une prime sur les objectifs. Non financier : des félicitations devant l\'équipe, plus d\'autonomie, une formation, un planning plus souple. Il faut d\'abord lui parler pour comprendre la cause.',['J\'ai donné un moyen financier','J\'ai donné un moyen non financier','J\'ai pensé à lui parler d\'abord']]]);
+X('mgform','Intégrer un nouveau salarié','Un nouveau vendeur arrive lundi.',[
+['Que prépares-tu avant, pendant et après son arrivée ?','Avant : le planning, la tenue, son poste et un tuteur. Pendant : j\'accueille, je présente l\'équipe, je fais visiter, je montre les règles et la caisse. Après : un point après une semaine puis un mois pour voir s\'il est à l\'aise.',['J\'ai parlé d\'avant, pendant et après','J\'ai parlé d\'un tuteur ou d\'un suivi']]]);
+/* CEJM */
+X('cejmcontrat','Comprendre un contrat de vente','Un client commande un canapé. Le vendeur promet la livraison dans 10 jours.',[
+['Cite les obligations du vendeur et de l\'acheteur.','Vendeur : livrer le canapé et garantir qu\'il fonctionne sans défaut. Acheteur : payer le prix et prendre livraison. Si le vendeur ne livre pas, l\'acheteur peut demander la livraison, une réduction ou l\'annulation du contrat.',['J\'ai écrit une obligation du vendeur','J\'ai écrit une obligation de l\'acheteur','J\'ai parlé de ce qui arrive si un des deux ne respecte pas']]]);
+X('cejmconc','Concurrence loyale et déloyale','Un magasin dit dans une publicité que son concurrent vend des produits dangereux, sans preuve.',[
+['Explique pourquoi c\'est interdit.','C\'est de la concurrence déloyale : le dénigrement. On ne peut pas critiquer un concurrent avec des informations fausses ou sans preuve. Il peut demander une indemnité en justice. La concurrence est libre, mais elle doit être loyale.',['J\'ai nommé le dénigrement','J\'ai dit que c\'est sans preuve','J\'ai parlé des conséquences']]]);
+X('cejmperf','Calculer la productivité','Un magasin a 6 caissiers. Il fait 12 000 euros de ventes par semaine. L\'an dernier : 5 caissiers pour 11 000 euros.',[
+['Calcule la productivité par caissier pour chaque année et compare.','Cette année : 12 000 / 6 = 2 000 euros par caissier. L\'an dernier : 11 000 / 5 = 2 200 euros. La productivité a baissé de 200 euros par caissier.',['J\'ai divisé les ventes par le nombre de caissiers','J\'ai trouvé 2 000 et 2 200','J\'ai comparé']]]);
+/* CGE */
+X('cgearg','Écrire un paragraphe argumenté','Sujet : « Faut-il limiter les écrans chez les enfants ? »',[
+['Écris un paragraphe avec une thèse, un argument et un exemple.','Je pense qu\'il faut limiter les écrans chez les enfants. D\'abord, les écrans fatiguent et réduisent le sommeil. Par exemple, un enfant qui regarde un écran le soir s\'endort plus tard et se concentre moins à l\'école. Donc il faut fixer des horaires.',['J\'ai écrit ma thèse','J\'ai écrit un argument avec une raison','J\'ai ajouté un exemple précis','J\'ai utilisé un connecteur (d\'abord, donc...)']]]);
+X('cgeintro','Rédiger une introduction','Sujet : « Le travail rend-il heureux ? »',[
+['Écris une introduction en 4 temps : accroche, définition, problématique, plan.','Accroche : « Chaque jour, des millions de personnes travaillent. » Définition : le travail est une activité qui permet de gagner sa vie, et être heureux, c\'est se sentir bien et épanoui. Problématique : le travail rend-il vraiment heureux, ou peut-il aussi fatiguer ? Plan : nous verrons d\'abord ses bienfaits, puis ses limites.',['J\'ai écrit une accroche','J\'ai défini les mots du sujet','J\'ai posé une question','J\'ai annoncé le plan']]]);
+/* ENGLISH */
+X('enmail','Write a short email to a customer','A customer asked for a delivery date for his order. The delivery will be on Friday.',[
+['Write a short professional email (4 sentences).','Subject: Your order. Dear Mr Brown, thank you for your order. We will deliver it on Friday between 9 am and 12 pm. Please call us if you have a question. Best regards, Tiffany.',['I wrote a subject','I started with Dear and ended with Best regards','I gave the delivery date','I offered help']]]);
+X('entel','Answer a phone call','A customer calls the store and asks if a product is in stock.',[
+['Write what you say, from hello to goodbye.','« Good morning, [store name], Tiffany speaking. How can I help you? » « Let me check for you. Could you hold on a moment? » « Yes, we have it in stock. Would you like me to reserve it? » « Thank you for calling. Have a nice day. »',['I greeted and said my name','I asked how I can help','I said I will check','I finished politely']]]);
+})();
 
 /* ---------------- Lexique : écrire sa définition et choisir ses mots ---------------- */
 const LEXC=['cejm','lexao','lexgo','lexmg','lexrc','lexcejm','mglex'];
@@ -9915,6 +10176,7 @@ function startPick(){
   <label class="sr" for="pks">Chercher un mot</label>
   <input id="pks" class="tin" type="search" placeholder="Chercher un mot" autocomplete="off">
   <div class="actions two" style="margin:.6rem 0"><button class="ghost" data-a="pkclr">Tout décocher</button><button class="primary" data-a="pkgo">Réviser mes mots</button></div>
+  <button class="link" data-a="start" data-v="defw" style="margin-bottom:.6rem">Ou écrire la définition de tous les mots</button>
   ${cats.map(k=>`<section class="pksec"><h2 class="sec">${esc(TH[k])}</h2><div class="opts">${items.filter(c=>c.cat===k).map(c=>{const on=!!S.pick[c.id];return `<button class="opt pkw${on?' good':''}" data-a="pk" data-v="${c.id}" data-t="${esc(lexNorm(lexWord(c)))}" aria-pressed="${on}"><b aria-hidden="true">${on?'&#9745;':'&#9744;'}</b><span>${esc(lexWord(c))}</span></button>`;}).join('')}</div></section>`).join('')}`;
   const si=$('#pks');
   if(si)si.addEventListener('input',()=>{const q=lexNorm(si.value.trim());app.querySelectorAll('.pkw').forEach(b=>{b.hidden=!!q&&b.dataset.t.indexOf(q)<0;});app.querySelectorAll('.pksec').forEach(s=>{s.hidden=!s.querySelector('.pkw:not([hidden])');});});
@@ -9927,6 +10189,17 @@ function pkToggle(id,b){
   const on=!!S.pick[id];
   if(b){b.setAttribute('aria-pressed',on);b.classList.toggle('good',on);b.firstElementChild.innerHTML=on?'&#9745;':'&#9744;';}
   const n=$('#pkn');if(n)n.textContent=pickN()+' choisis';
+}
+function startRev(){
+  if(!S.pick)S.pick={};
+  const n=lexItems(S.theme).filter(c=>S.pick[c.id]).length;
+  if(!n){startDef(true);return;}
+  app.innerHTML=`<div class="top"><button class="link" data-a="quit">Retour</button><div class="count">Mes mots choisis</div><div class="count num">${n} mot${n>1?'s':''}</div></div>
+  <p class="sub">Tu as choisi ${n} mot${n>1?'s':''}. Comment veux-tu les réviser ?</p>
+  <div class="modes"><button class="mode" data-a="start" data-v="defp"><span class="ico" style="background:#F6C9BD" aria-hidden="true">${ico('write')}</span><span class="mt">Écrire la définition</span><span class="ms">Le mot s'affiche, tu écris ta définition, puis tu compares</span></button>
+  <button class="mode" data-a="start" data-v="cardp"><span class="ico" style="background:#F3CFA3" aria-hidden="true">${ico('cards')}</span><span class="mt">Cartes mémoire</span><span class="ms">Tu retournes la carte et tu notes si tu savais</span></button></div>
+  <button class="link" data-a="start" data-v="pickw" style="margin-top:.8rem">Changer mes mots</button>`;
+  window.scrollTo(0,0);
 }
 function pkClear(){S.pick={};save();startPick();}
 function startDef(only){
@@ -9945,21 +10218,6 @@ function dfBegin(items,label){
   dfL={items:items.slice(),label:label};
   dfk={q:shuffle(items),i:0,ok:0,label:label,shown:false};
   dfStep();
-}
-function startSeries(){
-  const items=lexItems(S.theme);
-  if(!items.length){home();return;}
-  const cats=[];items.forEach(c=>{if(!cats.includes(c.cat))cats.push(c.cat);});
-  app.innerHTML=`<div class="top"><button class="link" data-a="quit">Retour</button><div class="count">Choisir une série</div><div class="count"></div></div>
-  <p class="sub">Chaque série a 10 mots. Touche une série : les mots s'affichent un par un, et tu écris ta définition.</p>
-  ${cats.map(k=>{const L=items.filter(c=>c.cat===k);const ser=[];for(let i=0;i<L.length;i+=10)ser.push(L.slice(i,i+10));
-  return `<section><h2 class="sec">${esc(TH[k])}</h2><div class="opts">${ser.map((g,j)=>{const kn=g.filter(c=>S.fc[c.id]===1).length;return `<button class="opt" data-a="ser" data-v="${k}|${j}"><b aria-hidden="true">${j+1}</b><span><b>Série ${j+1}</b> : ${esc(g.slice(0,3).map(lexWord).join(', '))}${g.length>3?'...':''}<br><small>${g.length} mots${kn?' · '+kn+' sus':''}</small></span></button>`;}).join('')}</div></section>`;}).join('')}`;
-  window.scrollTo(0,0);
-}
-function serGo(v){
-  const p=String(v).split('|'),k=p[0],j=+p[1];
-  const L=lexItems(S.theme).filter(c=>c.cat===k).slice(j*10,j*10+10);
-  if(L.length)dfBegin(L,'Série '+(j+1)+' · '+(TH[k]||'').replace(/ ·.*$/,''));
 }
 function dfStep(){
   const c=dfk.q[dfk.i],n=dfk.q.length;
@@ -9998,7 +10256,7 @@ function dfRate(ok){
   dfk.i++;
   if(dfk.i<dfk.q.length)return dfStep();
   const n=dfk.q.length;
-  app.innerHTML=`<section class="card result"><p class="tag">${esc(dfk.label)}</p><p class="big num">${dfk.ok} / ${n}</p><p class="sub">${dfk.ok===n?'Bravo : tu savais tous les mots.':'Les mots « à revoir » reviennent quand tu refais la série.'}</p><div class="actions"><button class="primary" data-a="dfagain">Recommencer</button><button class="ghost" data-a="start" data-v="sers">Choisir une autre série</button><button class="ghost" data-a="quit">Retour</button></div></section>`;
+  app.innerHTML=`<section class="card result"><p class="tag">${esc(dfk.label)}</p><p class="big num">${dfk.ok} / ${n}</p><p class="sub">${dfk.ok===n?'Bravo : tu savais tous les mots.':'Les mots « à revoir » reviennent quand tu refais la série.'}</p><div class="actions"><button class="primary" data-a="dfagain">Recommencer</button><button class="ghost" data-a="start" data-v="pickw">Changer mes mots</button><button class="ghost" data-a="quit">Retour</button></div></section>`;
   dfk=null;
 }
 
@@ -12319,7 +12577,7 @@ const acts={
   sesother:()=>{const q=sesGet(),p=planToday(),ids=MCAT.filter(m=>chList(m.id).length).map(m=>m.id),n=ids[(ids.indexOf(p.cat)+1)%ids.length];if(!S.seq)S.seq={};q.cat=n;q.idx=(S.seq[n]||0)%Math.max(1,chList(n).length);q.done={};q.adv=0;save();keepScroll=true;home();},
   ftset:v=>{const a=String(v).split(':');if(a[0]==='w')S.ftw=+a[1];else S.ftb=+a[1];save();keepScroll=true;home();},
   calm0:()=>{S.calm=false;save();keepScroll=true;home();},calm1:()=>{S.calm=true;save();keepScroll=true;home();},ftimer:()=>{ftToggle();keepScroll=true;home();},
-  ser:v=>serGo(v),dfagain:()=>{if(dfL)dfBegin(dfL.items,dfL.label);},pk:(v,b)=>pkToggle(v,b),pkclr:()=>pkClear(),pkgo:()=>startDef(true),dfshow:()=>dfShow(),dfok:()=>dfRate(1),dfko:()=>dfRate(0),
+  dfagain:()=>{if(dfL)dfBegin(dfL.items,dfL.label);},pk:(v,b)=>pkToggle(v,b),pkclr:()=>pkClear(),pkgo:()=>startRev(),dfshow:()=>dfShow(),dfok:()=>dfRate(1),dfko:()=>dfRate(0),
   wshow:()=>wrShow(),wc:v=>wrTick(+v),wnext:()=>wrNext(),
   ml:v=>mLeft(+v),
   mr:v=>mRight(+v),
