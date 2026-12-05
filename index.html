@@ -416,7 +416,7 @@ button.chrow[aria-pressed="true"]{border-color:var(--olive);background:#e6e9d6}
 .mh{font-family:var(--font-display);font-size:1rem;margin:4px 0 6px}
 .ftrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.ftl{font-size:.85rem;color:var(--muted);margin-left:4px}
 .chipf{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;min-height:40px;font:inherit;font-size:.85rem}.chipf.on{background:var(--olive);color:var(--olive-ink);border-color:var(--olive)}
-#ftimer{position:fixed;top:10px;right:10px;z-index:70;background:var(--olive);color:var(--olive-ink);border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:.82rem;box-shadow:0 4px 14px rgba(0,0,0,.3);min-height:40px;cursor:pointer}
+#ftimer{position:fixed;top:max(calc(env(safe-area-inset-top,0px) + 14px),58px);right:12px;z-index:70;background:var(--olive);color:var(--olive-ink);border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:.82rem;box-shadow:0 4px 14px rgba(0,0,0,.3);min-height:40px;cursor:pointer}
 .sess{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px;border-top:5px solid var(--olive)}
 .steps3{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:10px}
 .st3{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--olive-soft);border:2px solid transparent;border-bottom-width:4px;border-radius:18px;padding:12px 14px;min-height:64px}
@@ -4133,28 +4133,28 @@ F('cgeexpr',"Orthographe lexicale / grammaticale","Écriture des mots / accords 
 F('cgeexpr',"Registre à éviter","Le familier")
 );
 GLOSS.push(
-{c:'cgetexte',id:'cgetexte-m',t:"Analyser un document textuel",rx:/paratexte|chaîne lexicale|document textuel/i,p:"Lire globalement, présenter, repérer les idées.",
- v:[{k:'flow',items:[['Lecture globale','Paratexte'],['Présentation','Qui, où, quand, quoi'],['Idées','Chaînes lexicales'],['Enchaînements','Connecteurs']]}]},
-{c:'cgeicono',id:'cgeicono-m',t:"Analyser une image",rx:/clair-obscur|document iconographique|plans?\b/i,p:"Impression, description, interprétation.",
- v:[{k:'flow',items:[['Première impression','Ce qu\'on ressent'],['Description','Plans, éléments, contraste'],['Interprétation','Ce que l\'image veut dire']]}]},
-{c:'cgeconfront',id:'cgeconfront-m',t:"Les plans de confrontation",rx:/confronter|diachronique|dialectique|analogique/i,p:"Quatre façons de relier des documents.",
- v:[{k:'table',head:['Plan','Principe'],rows:[['Diachronique','Selon le temps'],['Dialectique','Thèse, antithèse, dépassement'],['Thématique','Par thèmes'],['Analogique','Par ressemblances']]}]},
-{c:'cgerepondre',id:'cgerepondre-m',t:"La réponse argumentée",rx:/réponse argumentée|justification|indices?/i,p:"Une idée, des raisons, des indices.",
- v:[{k:'points',items:['Comprendre la question','Choisir son idée','La justifier avec des indices','Rédiger 5 à 6 lignes']}]},
-{c:'cgesujet',id:'cgesujet-m',t:"Analyser le sujet",rx:/mots-clés|problématique|sujet/i,p:"Mots-clés, définitions, problématique.",
- v:[{k:'flow',items:[['Lire','Le sujet en entier'],['Repérer','Les mots-clés'],['Définir','Chaque terme'],['Problématiser','La question centrale']]}]},
-{c:'cgeconn',id:'cgeconn-m',t:"Exploiter ses connaissances",rx:/connaissances|fiche de synthèse|effet catalogue/i,p:"Utiliser ses connaissances avec sens.",
- v:[{k:'points',items:['Constituer des fiches par thème','Choisir l\'exemple qui sert l\'argument','L\'expliquer','Éviter l\'effet catalogue']}]},
-{c:'cgearg',id:'cgearg-m',t:"Bâtir son argumentation",rx:/thèse|argument|convaincre|persuader/i,p:"Thèse, argument, exemple.",
- v:[{k:'table',head:['Verbe','Vise'],rows:[['Convaincre','La raison'],['Persuader','Les émotions'],['Plaire','La séduction']]}]},
-{c:'cgeplan',id:'cgeplan-m',t:"Les plans du devoir",rx:/plan thématique|plan analytique|plan dialectique/i,p:"Trois grands types de plan.",
- v:[{k:'table',head:['Plan','Principe'],rows:[['Thématique','Par thèmes'],['Analytique','Causes, conséquences, solutions'],['Dialectique','Pour, contre, dépassement']]}]},
-{c:'cgeintro',id:'cgeintro-m',t:"Introduire et conclure",rx:/introduction|conclusion|amorce/i,p:"Du général au précis, puis le bilan.",
- v:[{k:'flow',items:[['Amorce','Introduire le thème'],['Sujet','Le reformuler'],['Problématique','La question'],['Plan','L\'annoncer']]}]},
-{c:'cgeconnect',id:'cgeconnect-m',t:"Les connecteurs logiques",rx:/connecteurs?/i,p:"Mots qui relient les idées.",
- v:[{k:'table',head:['Relation','Exemples'],rows:[['Addition','De plus, en outre'],['Opposition','Mais, cependant'],['Cause','Car, en effet'],['Conséquence','Donc, par conséquent'],['Concession','Certes, bien que']]}]},
-{c:'cgeexpr',id:'cgeexpr-m',t:"Travailler son expression",rx:/orthographe|registre|expression/i,p:"Écrire correctement et clairement.",
- v:[{k:'points',items:['Éviter le registre familier','Soigner l\'orthographe lexicale','Soigner l\'orthographe grammaticale','Se relire']}]}
+{c:'cgetexte',id:'cgetexte-m',t:"Analyser un document textuel",rx:/paratexte|chaîne lexicale|document textuel/i,p:"C'est quoi ? Un document textuel, c'est un texte : un article de journal, un extrait de livre, un discours. Analyser ce texte, c'est comprendre de quoi il parle, ce que l'auteur pense, et comment il essaie de te convaincre. Comment faire : 1) Regarde la source : qui écrit, quand, pour qui ? 2) Lis le texte et souligne les idées importantes. 3) Résume chaque paragraphe en une phrase. 4) Note l'idée principale de l'auteur, sa thèse. 5) Repère comment il argumente : exemples, chiffres, comparaisons.",l:[["Source", "D'où vient le texte : auteur, titre, date, journal ou livre."], ["Thèse", "L'idée principale que l'auteur défend."], ["Argument", "Une raison qui sert à prouver la thèse."], ["Exemple", "Un cas réel qui montre l'argument."], ["Citation", "Une phrase exacte copiée du texte, entre guillemets."], ["Reformuler", "Redire la même idée avec d'autres mots."]],
+ v:[{k:'ex',t:'Exemple simple',x:"Un article dit : « Les écrans fatiguent les enfants. Une étude montre qu'ils dorment moins. » Thèse : les écrans sont mauvais pour les enfants. Argument : ils dorment moins. Preuve : une étude."},{k:'flow',items:[['Lecture globale','Paratexte'],['Présentation','Qui, où, quand, quoi'],['Idées','Chaînes lexicales'],['Enchaînements','Connecteurs']]}]},
+{c:'cgeicono',id:'cgeicono-m',t:"Analyser une image",rx:/clair-obscur|document iconographique|plans?\b/i,p:"C'est quoi ? Un document iconographique, c'est une image : photo, dessin, affiche, publicité, tableau, caricature. Analyser une image, c'est la décrire, puis expliquer ce qu'elle veut dire et pourquoi l'auteur l'a faite. Comment faire : 1) Lis la légende : titre, auteur, date. 2) Décris ce que tu vois : personnages, objets, couleurs, lieu. 3) Explique le message : que veut montrer ou dénoncer l'auteur ? 4) Relie l'image au thème du sujet.",l:[["Iconographique", "Qui concerne les images."], ["Légende", "Le petit texte à côté de l'image : titre, auteur, date."], ["Premier plan", "Ce qui est devant, le plus proche de nous."], ["Arrière-plan", "Ce qui est au fond de l'image."], ["Caricature", "Dessin qui exagère pour critiquer ou faire rire."], ["Message", "L'idée que l'image veut faire passer."]],
+ v:[{k:'ex',t:'Exemple simple',x:"Une affiche montre un enfant seul devant un téléphone. Je décris : enfant, téléphone, pièce sombre. Le message : les écrans nous isolent."},{k:'flow',items:[['Première impression','Ce qu\'on ressent'],['Description','Plans, éléments, contraste'],['Interprétation','Ce que l\'image veut dire']]}]},
+{c:'cgeconfront',id:'cgeconfront-m',t:"Les plans de confrontation",rx:/confronter|diachronique|dialectique|analogique/i,p:"C'est quoi ? Confronter des documents, c'est les mettre côte à côte pour voir ce qu'ils ont en commun et ce qui les oppose. On ne les résume pas un par un : on les compare. Comment faire : 1) Trouve le thème commun à tous les documents. 2) Note pour chacun son idée principale. 3) Cherche les points d'accord (ils disent la même chose). 4) Cherche les points de désaccord (ils s'opposent). 5) Range ces idées dans un plan.",l:[["Confronter", "Comparer pour voir les ressemblances et les différences."], ["Corpus", "L'ensemble des documents donnés dans le sujet."], ["Point commun", "Une idée présente dans plusieurs documents."], ["Opposition", "Une idée sur laquelle deux documents ne sont pas d'accord."], ["Plan", "L'ordre dans lequel on présente ses idées."]],
+ v:[{k:'ex',t:'Exemple simple',x:"Doc 1 : « Le télétravail rend plus libre. » Doc 2 : « Le télétravail isole. » Ils parlent du même thème mais s'opposent : liberté contre isolement."},{k:'table',head:['Plan','Principe'],rows:[['Diachronique','Selon le temps'],['Dialectique','Thèse, antithèse, dépassement'],['Thématique','Par thèmes'],['Analogique','Par ressemblances']]}]},
+{c:'cgerepondre',id:'cgerepondre-m',t:"La réponse argumentée",rx:/réponse argumentée|justification|indices?/i,p:"C'est quoi ? La réponse argumentée, c'est un petit devoir où tu réponds à une question en donnant ton avis avec des raisons et des exemples. Ce n'est pas une opinion en vrac : c'est organisé. Comment faire : 1) Analyse la question. 2) Fais un plan simple. 3) Écris une introduction avec la question. 4) Chaque partie : une idée, un argument, un exemple. 5) Conclus en répondant clairement. 6) Relis pour corriger les fautes.",l:[["Réponse argumentée", "Une réponse à une question, avec des raisons et des exemples."], ["Paragraphe", "Un bloc de texte autour d'une seule idée."], ["Relire", "Vérifier les fautes et le sens à la fin."]],
+ v:[{k:'ex',t:'Exemple simple',x:"Question : « Faut-il limiter les écrans ? » Ma réponse : oui, parce que... (argument, exemple). Mais attention... (nuance). En conclusion : oui, avec des règles claires."},{k:'points',items:['Comprendre la question','Choisir son idée','La justifier avec des indices','Rédiger 5 à 6 lignes']}]},
+{c:'cgesujet',id:'cgesujet-m',t:"Analyser le sujet",rx:/mots-clés|problématique|sujet/i,p:"C'est quoi ? Le sujet, c'est la question ou la phrase qu'on te donne à l'examen. Analyser le sujet, c'est le lire lentement et comprendre ce qu'on te demande vraiment, avant d'écrire. Si tu ne fais pas ça, tu risques de répondre à une autre question : c'est le hors-sujet, et ça fait perdre beaucoup de points. Comment faire : 1) Lis le sujet 2 fois. 2) Entoure les mots importants. 3) Explique chaque mot important avec tes mots. 4) Trouve la question principale à laquelle ton devoir va répondre.",l:[["Mot-clé", "Un mot important du sujet. Si on l'enlève, la phrase perd son sens."], ["Définir", "Expliquer ce que veut dire un mot, avec des mots simples."], ["Problématique", "La grande question à laquelle ton devoir répond. C'est le fil rouge."], ["Hors-sujet", "Répondre à une autre question que celle du sujet."], ["Consigne", "Le verbe qui dit quoi faire : expliquer, comparer, discuter..."]],
+ v:[{k:'ex',t:'Exemple simple',x:"Sujet : « Le travail est-il source d'épanouissement ? ». Mot-clé : « épanouissement » = se sentir bien et heureux. Problématique : le travail rend-il vraiment heureux, ou peut-il aussi fatiguer ?"},{k:'flow',items:[['Lire','Le sujet en entier'],['Repérer','Les mots-clés'],['Définir','Chaque terme'],['Problématiser','La question centrale']]}]},
+{c:'cgeconn',id:'cgeconn-m',t:"Exploiter ses connaissances",rx:/connaissances|fiche de synthèse|effet catalogue/i,p:"C'est quoi ? Exploiter ses connaissances, c'est utiliser ce que tu as appris (cours, livres, films, actualité) pour nourrir ton devoir. On ne recopie pas tout : on choisit ce qui répond à la question. Comment faire : 1) Avant d'écrire, note 3 à 5 références utiles. 2) Pour chacune, écris à quoi elle sert dans le devoir. 3) Utilise-les comme exemples après tes arguments. 4) Dis d'où ça vient : auteur, titre, date.",l:[["Référence", "Un livre, un film, un auteur, un fait connu que tu cites."], ["Culture générale", "Tout ce que tu sais sur le monde."], ["Actualité", "Les faits récents dans les médias."], ["Illustrer", "Montrer une idée avec un exemple."]],
+ v:[{k:'ex',t:'Exemple simple',x:"Sujet sur le travail : je cite « Les Temps modernes » de Charlie Chaplin, un film où l'ouvrier est écrasé par la machine. Cela illustre le travail qui fatigue."},{k:'points',items:['Constituer des fiches par thème','Choisir l\'exemple qui sert l\'argument','L\'expliquer','Éviter l\'effet catalogue']}]},
+{c:'cgearg',id:'cgearg-m',t:"Bâtir son argumentation",rx:/thèse|argument|convaincre|persuader/i,p:"C'est quoi ? Argumenter, c'est défendre une idée avec des raisons, pour que l'autre soit d'accord. Une argumentation solide a 3 morceaux : 1) La thèse : ton idée. 2) L'argument : la raison qui la prouve. 3) L'exemple : un cas réel qui le montre. On peut convaincre (par la raison, avec des faits), persuader (par les émotions) ou plaire (par le style). Mets toujours un exemple après chaque argument : sans exemple, l'argument reste vague.",l:[["Thèse", "L'idée que l'on défend."], ["Argument", "Une raison qui prouve la thèse."], ["Exemple", "Un fait réel qui illustre l'argument."], ["Convaincre", "Toucher la raison avec des faits."], ["Persuader", "Toucher les émotions."], ["Contre-argument", "Un argument de l'autre camp, qu'on peut ensuite réfuter."]],
+ v:[{k:'ex',t:'Exemple simple',x:"Thèse : le sport est bon pour la santé. Argument : il protège le cœur. Exemple : marcher 30 minutes par jour baisse le risque de maladie cardiaque."},{k:'table',head:['Verbe','Vise'],rows:[['Convaincre','La raison'],['Persuader','Les émotions'],['Plaire','La séduction']]}]},
+{c:'cgeplan',id:'cgeplan-m',t:"Les plans du devoir",rx:/plan thématique|plan analytique|plan dialectique/i,p:"C'est quoi ? Un plan, c'est l'ordre dans lequel tu présentes tes idées. Un bon plan rend ton devoir facile à lire. Il y a 3 plans classiques. Plan thématique : une partie par grande idée. Plan dialectique : 1) oui, 2) mais non, 3) dépasser. Plan analytique : 1) les causes, 2) les conséquences, 3) les solutions. Choisis le plan qui va avec ton sujet, puis garde le même fil du début à la fin.",l:[["Partie", "Un grand bloc d'idées, avec un titre court dans ta tête."], ["Sous-partie", "Une idée plus petite dans une partie."], ["Plan thématique", "On classe par thèmes."], ["Plan dialectique", "Pour, contre, puis dépasser les deux."], ["Transition", "Une phrase qui relie deux parties."]],
+ v:[{k:'ex',t:'Exemple simple',x:"Sujet : « Les réseaux sociaux rapprochent-ils les gens ? » Plan dialectique : 1) Oui, ils font garder le contact. 2) Mais ils isolent aussi. 3) Ils sont bien si on les utilise avec modération."},{k:'table',head:['Plan','Principe'],rows:[['Thématique','Par thèmes'],['Analytique','Causes, conséquences, solutions'],['Dialectique','Pour, contre, dépassement']]}]},
+{c:'cgeintro',id:'cgeintro-m',t:"Introduire et conclure",rx:/introduction|conclusion|amorce/i,p:"C'est quoi ? L'introduction, c'est le début du devoir. La conclusion, c'est la fin. L'introduction donne envie de lire et dit où on va. La conclusion répond à la question et finit proprement. Introduction en 4 temps : 1) Une phrase d'accroche sur le thème. 2) Les mots du sujet expliqués. 3) La problématique (la question). 4) L'annonce du plan. Conclusion en 2 temps : 1) Une réponse courte à la problématique. 2) Une ouverture : une idée plus large.",l:[["Accroche", "Première phrase qui amène le thème."], ["Problématique", "La question centrale du devoir."], ["Annonce du plan", "Dire en une phrase les grandes parties à venir."], ["Bilan", "Dans la conclusion, rappeler la réponse trouvée."], ["Ouverture", "Terminer avec une idée plus large, une nouvelle question."]],
+ v:[{k:'ex',t:'Exemple simple',x:"Accroche : « Aujourd'hui, presque tout le monde a un téléphone. » Puis on explique les mots, on pose la question, et on annonce les 2 ou 3 parties."},{k:'flow',items:[['Amorce','Introduire le thème'],['Sujet','Le reformuler'],['Problématique','La question'],['Plan','L\'annoncer']]}]},
+{c:'cgeconnect',id:'cgeconnect-m',t:"Les connecteurs logiques",rx:/connecteurs?/i,p:"C'est quoi ? Un connecteur logique est un petit mot ou une petite expression qui relie deux phrases ou deux idées et montre le lien entre elles. Il aide le lecteur à suivre ton raisonnement. Les liens les plus utiles : la cause (car, parce que), la conséquence (donc, alors), l'opposition (mais, cependant), l'addition (de plus, en outre), l'exemple (par exemple), la conclusion (enfin, en conclusion).",l:[["Cause", "Pourquoi : car, parce que, puisque."], ["Conséquence", "Résultat : donc, c'est pourquoi, ainsi."], ["Opposition", "Contraste : mais, pourtant, cependant."], ["Addition", "On ajoute : de plus, en outre, aussi."], ["Exemple", "On illustre : par exemple, ainsi."], ["Conclusion", "On termine : enfin, en conclusion."]],
+ v:[{k:'ex',t:'Exemple simple',x:"Il pleut, donc je prends un parapluie (conséquence). Je prends un parapluie car il pleut (cause). Il pleut, mais je sors quand même (opposition)."},{k:'table',head:['Relation','Exemples'],rows:[['Addition','De plus, en outre'],['Opposition','Mais, cependant'],['Cause','Car, en effet'],['Conséquence','Donc, par conséquent'],['Concession','Certes, bien que']]}]},
+{c:'cgeexpr',id:'cgeexpr-m',t:"Travailler son expression",rx:/orthographe|registre|expression/i,p:"C'est quoi ? L'expression, c'est ta façon d'écrire : tes phrases, tes mots, ton orthographe. Une bonne expression rend ton devoir clair et agréable. Conseils simples : 1) Fais des phrases courtes, avec un sujet, un verbe, un complément. 2) Évite les mots trop familiers ou les répétitions. 3) Garde le même temps (présent). 4) Relis en cherchant les fautes courantes (accords, terminaisons). 5) Un paragraphe, une idée.",l:[["Syntaxe", "La façon de construire les phrases."], ["Registre", "Le niveau de langage : familier, courant, soutenu. À l'examen : courant ou soutenu."], ["Répétition", "Le même mot trop souvent. On le remplace par un synonyme."], ["Accord", "Faire correspondre le mot avec son sujet (genre, nombre)."], ["Orthographe", "La bonne écriture des mots."]],
+ v:[{k:'ex',t:'Exemple simple',x:"À éviter : « C'est trop nul, les écrans. » Mieux : « Les écrans présentent plusieurs inconvénients. »"},{k:'points',items:['Éviter le registre familier','Soigner l\'orthographe lexicale','Soigner l\'orthographe grammaticale','Se relire']}]}
 );
 GLOSS.forEach(g=>{GL[g.id]=g;});
 SETS.push(
@@ -4306,8 +4306,8 @@ F('cgeexpr',"Langage familier à éviter","Termes grossiers, abréviations (foot
 F('cgeexpr',"Style : à éviter à l'écrit","« il dit que », « il y a », « le texte parle de », « choses positives/négatives »")
 );
 GLOSS.push(
-{c:'cgeanim1',id:'cgeanim1-a',t:"Imaginer l'animal : les 3 idées du cours",rx:/imaginer l'animal|reflet|repoussoir|bestiaire/i,p:"L'animal reflète l'homme : ses peurs, ses désirs, ses passions.",
- v:[{k:'flow',items:[['Reflet de l\'imaginaire','Bestiaire, allégorie'],['Imaginaire du groupe','Loi du plus fort, régression'],['Frontière humain/animal','Hybridation, exclusion']]},{k:'tiles',items:[['Lion','','Autorité'],['Renard','','Ruse'],['Chien','','Fidélité'],['Âne','','Stupidité']]}]},
+{c:'cgeanim1',id:'cgeanim1-a',t:"Imaginer l'animal : les 3 idées du cours",rx:/imaginer l'animal|reflet|repoussoir|bestiaire/i,p:"C'est quoi ? Dans ce chapitre, « imaginer l'animal » veut dire : comment les humains se représentent les animaux dans les histoires, les fables, les images. Idée principale : l'animal sert souvent de miroir. On parle d'animaux, mais on parle en vrai des humains : leurs peurs, leurs désirs, leurs défauts. Trois idées à retenir : 1) L'animal reflète l'imaginaire de l'homme. 2) Dans un groupe, la loi du plus fort peut ramener l'homme à l'état d'animal. 3) La frontière entre homme et animal bouge : hybrides, exclusion.",l:[["Bestiaire", "Un recueil d'animaux décrits, avec leur symbole."], ["Allégorie", "Une histoire où chaque personnage représente une idée."], ["Repoussoir", "Ce qu'on montre pour dire « ne soyez pas comme ça »."], ["Hybride", "Mélange de deux espèces, par exemple mi-homme mi-animal."], ["Régression", "Revenir à un état plus primitif."]],
+ v:[{k:'ex',t:'Exemple simple',x:"Le renard dans les fables représente la ruse. On ne parle pas vraiment d'un renard : on parle d'un défaut humain."},{k:'flow',items:[['Reflet de l\'imaginaire','Bestiaire, allégorie'],['Imaginaire du groupe','Loi du plus fort, régression'],['Frontière humain/animal','Hybridation, exclusion']]},{k:'tiles',items:[['Lion','','Autorité'],['Renard','','Ruse'],['Chien','','Fidélité'],['Âne','','Stupidité']]}]},
 {c:'cgeanim1',id:'cgeanim1-d',t:"Les documents du chapitre",rx:/Apulée|La Fontaine|Montaigne|Marco Polo|Hobbes/i,p:"Cinq auteurs à retenir.",
  v:[{k:'table',head:['Auteur','Idée'],rows:[['Apulée, L\'Âne d\'or','Lucius devient âne : la frontière humain/animal est instable'],['La Fontaine, Les animaux malades de la peste','Satire de la société : l\'âne innocent est condamné'],['Marco Polo, Le Devisement du monde','Cynocéphales, anthropophagie : l\'inconnu projeté'],['Hobbes, Léviathan','Guerre de tous contre tous : l\'homme est un loup pour l\'homme'],['Montaigne, Des cannibales','Le barbare, c\'est celui qu\'on croit civilisé']]}]},
 {c:'cgeanim1',id:'cgeanim1-v',t:"Vocabulaire du chapitre",rx:/anthropomorphisation|hybridation|ethnocentrisme|anthropophagie|bestialité|clivage|grégaire/i,p:"Les mots-clés du chapitre.",
@@ -9403,10 +9403,15 @@ function home(){
   const nt=TF.filter(x=>inTheme(x,th)).length;
   const nf=FC.filter(x=>inTheme(x,th)).length;
   const ne=ALLQ.filter(x=>inTheme(x,th)&&lastOf(x)===0).length;
+  const nlex=lexItems(th).length;
   const modes=[
     ['quiz','Quiz QCM','10 questions, une seule bonne réponse',nq>0],
     ['vf','Vrai ou faux','10 affirmations à trancher',nt>0],
     ['cards','Cartes mémoire',nf+' fiches à retourner et à noter',nf>0],
+    ['sers','Choisir une série de mots','Des séries de 10 mots : tu écris la définition de chacun',nlex>0],
+    ['defw','Écrire la définition','Le mot s\'affiche : tu écris ta définition, puis tu compares',nlex>0],
+    ['pickw','Choisir mes mots',pickN()+' choisi'+(pickN()>1?'s':'')+' sur '+nlex,nlex>0],
+    ['defp','Réviser mes mots choisis',pickN()?pickN()+' mot'+(pickN()>1?'s':'')+' à écrire':'Choisis d\'abord tes mots',nlex>0&&pickN()>0],
     ['lecon','La TVA expliquée','HT, TTC, coefficient : le cours illustré',true],
     ['remises','Remises et réductions','Remise, rabais, ristourne, escompte : exercices',true],
     ['tva','TVA et prix','HT, TTC, taux, remises, coefficient',true],
@@ -9452,7 +9457,7 @@ function home(){
     ['Se tester','Pour vérifier où tu en es sur tous tes cours de conseiller de vente.',['timed','exam','errors']]
   ]:[
     ['Comprendre','Les notions expliquées simplement, et les formules avec exemples.',['vid','gloss','formules']],
-    ['Réviser (thème choisi)','Questions et cartes sur tes cours de BTS MCO.',['quiz','vf','cards','match','sit','write']],
+    ['Réviser (thème choisi)','Questions et cartes sur tes cours de BTS MCO.',['quiz','vf','cards',...(nlex?['sers','defw','pickw','defp']:[]),'match','sit','write']],
     ['Calculs','Stock moyen, rotation, CMP, PEPS, Wilson, congés, ordonnancement MPM.',['tabx','tables','stocks','conges','mpm','gocalc','cpl','cst','cmk','cfi','cme','cca','ccr','cco','cpx','cvt','cun','cdl','clg','cim','cmix']],
     ['Se tester (thème choisi)','Pour vérifier où tu en es.',['timed','exam','errors']]
   ];
@@ -9478,16 +9483,17 @@ const _ses=sesGet(),_dn=sesDone(),_p=planToday(),_th2=_p.ch?xTh(_p.ch[2]):null;
   const _stp=[['read','gloss','Lire','Une notion expliquée, avec un exemple',!!_th2],['train','quiz','S\'entraîner','Des questions, une à la fois',!!_th2&&QS.some(q=>inTheme(q,_th2))],['write','write','Écrire','Une réponse rédigée, puis le corrigé',!!_th2&&WEX.some(w=>inTheme({cat:w.cat},_th2))]];
   const _mn=MCAT.find(m=>m.id===_p.cat),_wk=(()=>{const d=new Date(),dow=(d.getDay()+6)%7,o=[];for(let i=0;i<7;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-dow+i);o.push([['Lu','Ma','Me','Je','Ve','Sa','Di'][i],x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate(),i===dow,DAYCAT[(i+1)%7].map(c=>DAYN[c]).join(' ou ')]);}return o;})();
   const _fw=S.ftw||25,_fb=S.ftb||5;
-  const sesCard=`<section class="sess" aria-labelledby="h-ses"><h2 id="h-ses" class="sec">Ma séance du jour</h2>
-  <div class="today"><span class="td1">Aujourd'hui</span><b class="td2">${esc(_mn?_mn.t:'')}</b><span class="td3">${_p.ch?esc(_p.ch[0])+' · '+esc(_p.ch[1]):'Bientôt'}</span></div>
-  <div class="sesbtns"><button class="primary" style="flex:1 1 60%" data-a="sopen">Ouvrir ce cours</button><button class="ctog" data-a="sesother">Autre matière</button></div>
-  <div class="week" role="list" aria-label="Ta semaine">${_wk.map(w=>`<span class="wd${w[2]?' now':''}${S.hist&&S.hist[w[1]]?' ok':''}" role="listitem" title="${esc(w[3])}"><i>${S.hist&&S.hist[w[1]]?'&#10003;':''}</i><b>${w[0]}</b></span>`).join('')}</div>
+  const _fd=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+  const _lg=Object.entries(S.log||{}).filter(e=>MCAT.find(m=>m.id===e[0])).sort((a,b)=>b[1].last-a[1].last).slice(0,8).map(e=>`<li><div class="mrow"><span>${esc(MCAT.find(m=>m.id===e[0]).t)}</span><span class="num">${_fd(e[1].last)} · ${e[1].n} fois</span></div></li>`).join('');
+  const sesCard=`<section class="sess" aria-labelledby="h-ses"><h2 id="h-ses" class="sec">Ma semaine</h2>
+  ${_lg?`<h3 class="mh">Ce que j'ai travaillé</h3><ul class="mastery">${_lg}</ul>`:'<p class="hint">Rien pour l\'instant. Chaque matière que tu travailles s\'ajoute ici toute seule.</p>'}
+  <div class="week" role="list" aria-label="Ta semaine">${_wk.map(w=>`<span class="wd${w[2]?' now':''}${S.hist&&S.hist[w[1]]?' ok':''}" role="listitem"><i>${S.hist&&S.hist[w[1]]?'&#10003;':''}</i><b>${w[0]}</b></span>`).join('')}</div>
   <h3 class="mh">Minuteur</h3>
   <button class="ctog ftmain" data-a="ftimer">${ft?'Arrêter le minuteur':'Démarrer : '+_fw+' min de travail, '+_fb+' min de pause'}</button>
   <button class="link ftreg" data-a="ftreg" aria-expanded="${!!S.ftreg}">${S.ftreg?'Masquer le réglage':'Régler la durée'}</button>
   ${S.ftreg?`<div class="ftrow" role="group" aria-label="Durée de travail">${[15,25,40,50].map(m=>`<button class="chipf${_fw===m?' on':''}" data-a="ftset" data-v="w:${m}" aria-pressed="${_fw===m}">${m} min</button>`).join('')}<span class="ftl">de travail</span></div>
   <div class="ftrow" role="group" aria-label="Durée de pause">${[5,10,15].map(m=>`<button class="chipf${_fb===m?' on':''}" data-a="ftset" data-v="b:${m}" aria-pressed="${_fb===m}">${m} min</button>`).join('')}<span class="ftl">de pause</span></div>`:''}</section>`;
-  const calmGroups=[['Pour travailler ce cours','Les modes essentiels, sans le reste.',['gloss','vid','quiz','vf','cards','write','sit']]];
+  const calmGroups=[['Pour travailler ce cours','Les modes essentiels, sans le reste.',['gloss','vid','quiz','vf','cards',...(nlex?['sers','defw','pickw','defp']:[]),'write','sit']]];
   const blancBtn0=sp==='mco'?`<div class="blancwrap"><button class="blanc" data-a="blanc" aria-label="Fiche examen blanc : tout le cours de Management"><svg class="bheart" viewBox="0 0 100 92" aria-hidden="true"><rect x="6" y="6" width="88" height="80" rx="16" fill="#E98C78" stroke="#5E6444" stroke-width="4" stroke-linejoin="round"/></svg><span class="btxt"><b>Examen blanc</b><small>Management · 32 questions · /20${S.best.blanc!=null?' · record '+fmt(S.best.blanc,1):''}</small></span></button></div>`:'';
   app.innerHTML=`
   <header class="hero">
@@ -9551,11 +9557,16 @@ function markSes(m){const st={gloss:'read',quiz:'train',vf:'train',cards:'train'
 let ft=null;
 function fRender(){let el=document.getElementById('ftimer');if(!ft){if(el)el.remove();return;}if(!el){el=document.createElement('button');el.id='ftimer';el.type='button';el.addEventListener('click',ftToggle);document.body.appendChild(el);}const m=Math.floor(ft.left/60),r=ft.left%60;el.textContent=(ft.brk?'Pause ':'Travail '+ft.n+' · ')+m+':'+String(r).padStart(2,'0')+' · arrêter';}
 function ftToggle(){if(ft){clearInterval(ft.id);ft=null;fRender();return;}const W=(S.ftw||25)*60,B=(S.ftb||5)*60;ft={left:W,brk:false,n:1};ft.id=setInterval(()=>{ft.left--;if(ft.left<=0){try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}try{vSfx('pop');}catch(e){}if(!ft.brk){ft.brk=true;ft.left=B;}else{ft.brk=false;ft.left=W;ft.n++;}}fRender();},1000);fRender();}
-function startMode(m){markSes(m);
+function logWork(){try{const c=S.mcat;if(!c)return;if(!S.log)S.log={};const e=S.log[c]||(S.log[c]={n:0,last:0});e.n++;e.last=Date.now();if(!S.hist)S.hist={};S.hist[dayKey()]=1;save();}catch(x){}}
+function startMode(m){markSes(m);logWork();
   if(document.querySelector('.spaces')){homeY=window.scrollY;backHome=true;}
   stop();
   const th=blancOn?xTh(Object.keys(TH).filter(k=>/^mg/.test(k))):S.theme;
   if(m==='cards')return startCards();
+  if(m==='sers')return startSeries();
+  if(m==='defw')return startDef(false);
+  if(m==='defp')return startDef(true);
+  if(m==='pickw')return startPick();
   if(m==='calc')return startCalc('calc');
   if(m==='lecon')return startLecon();
   if(m==='tva')return startCalc('tva');
@@ -9731,6 +9742,8 @@ function startHub(cat){
 }
 const homeLbl=()=>fromHub?'Retour au cours':'Accueil';
 
+/* Fiches CGE : definitions simples */
+(function(){const O={"cgen1-m": ["C'est quoi ? Argumenter, c'est donner des raisons pour faire accepter une idée. Dans cette fiche, tu trouves les mots de base de l'argumentation. Retiens la chaîne : une thèse (mon idée), des arguments (mes raisons), des exemples (mes preuves). Sans exemple, l'argument est faible. Sans argument, la thèse est juste une opinion.", [["Thèse", "L'idée défendue."], ["Argument", "La raison qui la soutient."], ["Réfuter", "Montrer que l'idée de l'autre est fausse."], ["Nuancer", "Dire « oui, mais » : accepter en partie."]]], "cgen2-m": ["C'est quoi ? Il existe plusieurs sortes d'arguments, comme plusieurs outils dans une boîte. Chacun sert à convaincre d'une façon différente : par des faits, par l'autorité d'un expert, par un exemple, par une comparaison, par les émotions. Savoir les nommer t'aide à varier tes arguments et à analyser ceux d'un texte.", [["Argument d'autorité", "On s'appuie sur un expert ou une loi."], ["Argument par l'exemple", "On montre un cas réel."], ["Argument pathétique", "On touche les émotions (pitié, peur, joie)."], ["Argument logique", "On raisonne : si... alors..."]]], "cgen3-m": ["C'est quoi ? Une figure de style, c'est une façon spéciale de dire les choses pour que le texte soit plus fort, plus beau ou plus clair. Au lieu de dire simplement, on utilise une image, une comparaison, une exagération. Quand tu analyses un texte : 1) Repère le procédé. 2) Donne son nom. 3) Explique l'effet sur le lecteur.", [["Comparaison", "Rapprocher deux choses avec « comme » : fort comme un lion."], ["Métaphore", "Comparaison sans « comme » : cet homme est un lion."], ["Hyperbole", "Exagérer : je meurs de faim."], ["Antithèse", "Opposer deux idées : le jour et la nuit."], ["Effet", "Ce que la figure fait ressentir ou comprendre au lecteur."]]], "cgen4-m": ["C'est quoi ? Le registre, c'est l'ambiance ou le ton d'un texte : il fait rire, pleurer, peur, réfléchir ou se révolter. On le reconnaît grâce aux mots choisis, au rythme et aux images. Pour trouver le registre : 1) Demande-toi quel sentiment le texte provoque. 2) Cherche les mots qui le montrent. 3) Nomme le registre.", [["Comique", "Fait rire."], ["Tragique", "Montre un destin malheureux auquel on ne peut pas échapper."], ["Pathétique", "Fait pitié, touche les émotions."], ["Polémique", "Attaque, critique fort une idée."], ["Ironique", "Dire le contraire de ce qu'on pense pour se moquer."]]], "cgen5-m": ["C'est quoi ? Un texte a un auteur, qui parle à un lecteur, dans une situation précise. L'énonciation, c'est l'étude de qui parle, à qui, quand et où. Elle t'aide à comprendre le point de vue du texte. Repère les pronoms (je, tu, nous), les mots de temps et de lieu, et les marques de jugement.", [["Énonciation", "La situation de parole : qui, à qui, quand, où."], ["Narrateur", "Celui qui raconte l'histoire."], ["Point de vue", "La façon dont on voit les choses."], ["Pronoms", "Je, tu, il, nous... ils montrent qui parle."]]], "cgen6-m": ["C'est quoi ? L'iconographie, c'est l'étude des images. Pour lire une image : 1) Regarde les infos (titre, auteur, date). 2) Décris ce que tu vois. 3) Observe la composition : où sont les éléments, quelles couleurs, quelle lumière. 4) Explique le message.", [["Composition", "La façon dont l'image est organisée."], ["Cadrage", "Ce qui est montré et ce qui est coupé."], ["Symbole", "Un objet qui représente une idée (colombe = paix)."], ["Plan", "Distance des éléments : premier plan, arrière-plan."]]], "cgen7-m": ["C'est quoi ? La rédaction, c'est écrire ton devoir proprement. Elle suit un ordre : introduction, développement, conclusion. Chaque paragraphe contient une idée, un argument et un exemple. Pense aussi aux transitions entre les parties, et relis à la fin pour corriger.", [["Paragraphe", "Un bloc d'une idée."], ["Transition", "Phrase qui relie deux parties."], ["Développement", "Le corps du devoir, entre introduction et conclusion."], ["Relecture", "Dernière vérification des fautes."]]], "cgeanim3-m": ["C'est quoi ? « Comprendre l'animal », c'est accepter que l'animal est un être vivant qui ressent la douleur et le plaisir. On ne doit pas le dominer comme un objet, mais vivre avec lui en le respectant. Trois mots à retenir : sensibilité (il ressent), coexistence (on vit ensemble), éthique (ce qui est juste ou pas dans nos actes).", [["Sensible", "Qui peut ressentir de la douleur et du plaisir."], ["Coexister", "Vivre ensemble au même endroit."], ["Éthique", "Ce qui est bien ou mal dans nos actes."], ["Domination", "Quand on commande de force."]]], "cgeanim2-d": ["C'est quoi ? Descartes est un philosophe du 17e siècle. Il pensait que l'animal est comme une machine, une horloge : il bouge et réagit, mais il ne pense pas et ne ressent rien de vraiment conscient. C'est l'idée de l'animal-machine. Aujourd'hui, la science pense plutôt le contraire : les animaux ressentent la douleur.", [["Philosophe", "Quelqu'un qui réfléchit aux grandes questions de la vie."], ["Animal-machine", "L'idée que l'animal fonctionne comme une machine."], ["Conscience", "Savoir qu'on existe et ce qu'on ressent."]]], "cgeeoa-m": ["C'est quoi ? « Être ou avoir » est un thème de réflexion. Être, c'est ce qu'on est : sa personnalité, ses valeurs. Avoir, c'est ce qu'on possède : objets, argent. La question : est-ce qu'on vaut par ce qu'on est ou par ce qu'on a ? Pour répondre, donne des arguments des deux côtés, puis ta conclusion.", [["Être", "Ce que l'on est vraiment."], ["Avoir", "Ce que l'on possède."], ["Matérialisme", "Donner beaucoup d'importance aux objets et à l'argent."], ["Valeur", "Ce qui compte vraiment pour nous."]]], "cgeanim1-v": ["C'est quoi ? Ce sont les mots importants du chapitre sur l'animal. Apprends-les en les expliquant avec tes mots, puis utilise-les dans une phrase. Un mot que tu peux utiliser seul vaut mieux qu'un mot appris par cœur sans le comprendre.", [["Vocabulaire", "L'ensemble des mots d'un sujet."], ["Définition", "L'explication d'un mot."]]]};GLOSS.forEach(g=>{const o=O[g.id];if(o){g.p=o[0];g.l=o[1];}});})();
 /* ---------------- En savoir plus ---------------- */
 const _gw=s=>(String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').match(/[a-z]{5,}/g)||[]);
 function _gtext(g){if(g._w)return g._w;let t=g.t+' '+(g.p||'');(g.v||[]).forEach(b=>{if(b.rows)b.rows.forEach(r=>{t+=' '+r.join(' ');});if(b.items)b.items.forEach(x=>{t+=' '+(Array.isArray(x)?x.join(' '):x);});if(b.x)t+=' '+b.x;});return g._w=new Set(_gw(t));}
@@ -9876,6 +9889,117 @@ function cardStep(){
     ${deck.flipped?`<div class="answer"><p>${esc(c.b)}</p></div>${moreBlock(glossFor(c))}<div class="actions two"><button class="ghost" data-a="redo">À revoir</button><button class="primary" data-a="know">Je savais</button></div>`:`<p class="hint">Essaie de répondre de tête avant de retourner.</p><button class="primary" data-a="flip">Retourner la carte</button>`}
   </section>`;
   const f=$('[data-a="flip"]')||$('[data-a="know"]');if(f)f.focus();
+}
+
+/* ---------------- Lexique : écrire sa définition et choisir ses mots ---------------- */
+const LEXC=['cejm','lexao','lexgo','lexmg','lexrc','lexcejm','mglex'];
+let dfk=null;
+const lexItems=th=>FC.filter(x=>LEXC.includes(x.cat)&&inTheme(x,th));
+const lexWord=c=>String(c.f).replace(/^Lexique\s*:\s*/i,'');
+const lexNorm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const pickN=()=>Object.keys(S.pick||{}).filter(k=>S.pick[k]).length;
+function lexDefHtml(b){
+  const t=String(b),parts=t.split(/\s*(?:À quoi ça sert|Exemple)\s*:\s*/);
+  const lab=[];const re=/(À quoi ça sert|Exemple)\s*:/g;let m;while((m=re.exec(t)))lab.push(m[1]);
+  let h='<p>'+esc(parts[0].trim())+'</p>';
+  lab.forEach((l,i)=>{h+='<p style="margin-top:.5rem"><b>'+esc(l)+' :</b> '+esc((parts[i+1]||'').trim())+'</p>';});
+  return h;
+}
+function startPick(){
+  if(!S.pick)S.pick={};
+  const items=lexItems(S.theme);
+  if(!items.length){home();return;}
+  const cats=[];items.forEach(c=>{if(!cats.includes(c.cat))cats.push(c.cat);});
+  app.innerHTML=`<div class="top"><button class="link" data-a="quit">Retour</button><div class="count">Choisir mes mots</div><div class="count num" id="pkn">${pickN()} choisis</div></div>
+  <p class="sub">Touche les mots que tu veux réviser. Les autres restent dans l'application : tu peux changer ton choix quand tu veux.</p>
+  <label class="sr" for="pks">Chercher un mot</label>
+  <input id="pks" class="tin" type="search" placeholder="Chercher un mot" autocomplete="off">
+  <div class="actions two" style="margin:.6rem 0"><button class="ghost" data-a="pkclr">Tout décocher</button><button class="primary" data-a="pkgo">Réviser mes mots</button></div>
+  ${cats.map(k=>`<section class="pksec"><h2 class="sec">${esc(TH[k])}</h2><div class="opts">${items.filter(c=>c.cat===k).map(c=>{const on=!!S.pick[c.id];return `<button class="opt pkw${on?' good':''}" data-a="pk" data-v="${c.id}" data-t="${esc(lexNorm(lexWord(c)))}" aria-pressed="${on}"><b aria-hidden="true">${on?'&#9745;':'&#9744;'}</b><span>${esc(lexWord(c))}</span></button>`;}).join('')}</div></section>`).join('')}`;
+  const si=$('#pks');
+  if(si)si.addEventListener('input',()=>{const q=lexNorm(si.value.trim());app.querySelectorAll('.pkw').forEach(b=>{b.hidden=!!q&&b.dataset.t.indexOf(q)<0;});app.querySelectorAll('.pksec').forEach(s=>{s.hidden=!s.querySelector('.pkw:not([hidden])');});});
+  window.scrollTo(0,0);
+}
+function pkToggle(id,b){
+  if(!S.pick)S.pick={};
+  if(S.pick[id])delete S.pick[id];else S.pick[id]=1;
+  save();
+  const on=!!S.pick[id];
+  if(b){b.setAttribute('aria-pressed',on);b.classList.toggle('good',on);b.firstElementChild.innerHTML=on?'&#9745;':'&#9744;';}
+  const n=$('#pkn');if(n)n.textContent=pickN()+' choisis';
+}
+function pkClear(){S.pick={};save();startPick();}
+function startDef(only){
+  if(!S.pick)S.pick={};
+  let items=lexItems(S.theme);
+  if(only)items=items.filter(c=>S.pick[c.id]);
+  if(!items.length){
+    app.innerHTML=`<div class="top"><button class="link" data-a="quit">Retour</button><div class="count">Écrire la définition</div><div class="count"></div></div>
+    <section class="card result"><p class="tag">Mes mots choisis</p><p class="sub">${only?"Tu n'as pas encore choisi de mots. Choisis ceux que tu veux réviser, par exemple une dizaine.":"Il n'y a pas de mot dans ce choix."}</p><div class="actions"><button class="primary" data-a="start" data-v="pickw">Choisir mes mots</button></div></section>`;
+    return;
+  }
+  dfBegin(items,only?'Mes mots choisis':'Écrire la définition');
+}
+let dfL=null;
+function dfBegin(items,label){
+  dfL={items:items.slice(),label:label};
+  dfk={q:shuffle(items),i:0,ok:0,label:label,shown:false};
+  dfStep();
+}
+function startSeries(){
+  const items=lexItems(S.theme);
+  if(!items.length){home();return;}
+  const cats=[];items.forEach(c=>{if(!cats.includes(c.cat))cats.push(c.cat);});
+  app.innerHTML=`<div class="top"><button class="link" data-a="quit">Retour</button><div class="count">Choisir une série</div><div class="count"></div></div>
+  <p class="sub">Chaque série a 10 mots. Touche une série : les mots s'affichent un par un, et tu écris ta définition.</p>
+  ${cats.map(k=>{const L=items.filter(c=>c.cat===k);const ser=[];for(let i=0;i<L.length;i+=10)ser.push(L.slice(i,i+10));
+  return `<section><h2 class="sec">${esc(TH[k])}</h2><div class="opts">${ser.map((g,j)=>{const kn=g.filter(c=>S.fc[c.id]===1).length;return `<button class="opt" data-a="ser" data-v="${k}|${j}"><b aria-hidden="true">${j+1}</b><span><b>Série ${j+1}</b> : ${esc(g.slice(0,3).map(lexWord).join(', '))}${g.length>3?'...':''}<br><small>${g.length} mots${kn?' · '+kn+' sus':''}</small></span></button>`;}).join('')}</div></section>`;}).join('')}`;
+  window.scrollTo(0,0);
+}
+function serGo(v){
+  const p=String(v).split('|'),k=p[0],j=+p[1];
+  const L=lexItems(S.theme).filter(c=>c.cat===k).slice(j*10,j*10+10);
+  if(L.length)dfBegin(L,'Série '+(j+1)+' · '+(TH[k]||'').replace(/ ·.*$/,''));
+}
+function dfStep(){
+  const c=dfk.q[dfk.i],n=dfk.q.length;
+  dfk.shown=false;
+  app.innerHTML=`<div class="top"><button class="link" data-a="quit">Quitter</button><div class="count">${esc(dfk.label)}</div><div class="count num">${dfk.i+1} / ${n}</div></div>
+  <div class="bar"><i style="width:${dfk.i/n*100}%"></i></div>
+  <section class="card wcard"><p class="tag">${esc(TH[c.cat]||'')}</p>
+  <p class="sub" style="margin:.2rem 0">Écris la définition de ce mot avec tes mots :</p>
+  <h2 class="q">${esc(lexWord(c))}</h2>
+  <label class="sr" for="dfta">Ta définition</label>
+  <textarea id="dfta" class="tin" rows="5" placeholder="Écris ici ce que ça veut dire, avec des mots simples."></textarea>
+  <div id="fb"><button class="primary" data-a="dfshow">Voir la définition du lexique</button></div></section>`;
+  const ta=$('#dfta');if(ta)ta.focus();
+  window.scrollTo(0,0);
+}
+function dfShow(){
+  if(!dfk||dfk.shown)return;dfk.shown=true;
+  const c=dfk.q[dfk.i],ta=$('#dfta');
+  const mine=ta?ta.value.trim():'';
+  if(ta)ta.readOnly=true;
+  if(mine){if(!S.dt)S.dt={};S.dt[c.id]=mine;const ks=Object.keys(S.dt);while(ks.length>300)delete S.dt[ks.shift()];save();}
+  const have=new Set(_gw(mine));
+  const STOP=new Set(['entre','leurs','cette','dont','ainsi','sont','avec','pour','dans','plus','comme','chaque','qu\'elle','autre','autres','toute','tous','tout','elle','elles','quand','leur','sans','sous','fait','faire','sera','etre','avoir']);
+  const miss=[],seen=new Set();(String(c.b).split(/À quoi ça sert|Exemple/)[0].match(/[A-Za-zÀ-ÿ]{5,}/g)||[]).forEach(w=>{const k=lexNorm(w);if(!have.has(k)&&!STOP.has(k)&&!seen.has(k)){seen.add(k);miss.push(w.toLowerCase());}});
+  $('#fb').innerHTML=`<div class="answer premium"><p class="tag">Définition du lexique</p><div style="line-height:1.55">${lexDefHtml(c.b)}</div></div>
+  ${mine?(miss.length?`<p class="sub" style="margin:.7rem 0 .2rem">Mots du lexique que tu n'as pas écrits (ce n'est pas obligatoire, tu peux dire la même idée avec d'autres mots) : <b>${miss.slice(0,6).map(esc).join(', ')}</b></p>`:`<p class="sub" style="margin:.7rem 0 .2rem">Tu as repris les mots importants.</p>`):`<p class="sub" style="margin:.7rem 0 .2rem">Tu n'as rien écrit. Essaie d'écrire une phrase avant de regarder, même courte.</p>`}
+  <p class="sub" style="margin:.6rem 0">Compare avec ce que tu as écrit. Est-ce que tu avais la même idée ?</p>
+  <div class="actions two"><button class="ghost" data-a="dfko">À revoir</button><button class="primary" data-a="dfok">Je savais</button></div>`;
+}
+function dfRate(ok){
+  if(!dfk||!dfk.shown)return;
+  const c=dfk.q[dfk.i];
+  S.fc[c.id]=ok?1:0;save();
+  if(ok)dfk.ok++;
+  else if(dfk.q.length-dfk.i>1){dfk.q.splice(Math.min(dfk.i+4,dfk.q.length),0,c);}
+  dfk.i++;
+  if(dfk.i<dfk.q.length)return dfStep();
+  const n=dfk.q.length;
+  app.innerHTML=`<section class="card result"><p class="tag">${esc(dfk.label)}</p><p class="big num">${dfk.ok} / ${n}</p><p class="sub">${dfk.ok===n?'Bravo : tu savais tous les mots.':'Les mots « à revoir » reviennent quand tu refais la série.'}</p><div class="actions"><button class="primary" data-a="dfagain">Recommencer</button><button class="ghost" data-a="start" data-v="sers">Choisir une autre série</button><button class="ghost" data-a="quit">Retour</button></div></section>`;
+  dfk=null;
 }
 
 /* ---------------- Calculs ---------------- */
@@ -11545,7 +11669,7 @@ function startVids(){
   ${(()=>{const L=vidsFor(themeKeys(S.theme||'mco').filter(k=>VMAP[k]));return (S.theme&&S.theme!=='mco'&&L.length)?`<h3 class="vgrp">Pour ce cours</h3><div class="modes">${L.map(i=>`<button class="mode" data-a="vsel" data-v="${i}"><span class="ico" style="background:${TILES[i%4]}" aria-hidden="true">${ico('vid')}</span><span class="mt">${esc(VIDS[i].t)}</span><span class="ms">${VIDS[i].s.length} scènes, environ ${esc(VIDS[i].d)}</span></button>`).join('')}</div>`:'';})()}
   ${[...new Set(VIDS.map(m=>m.g))].map(g=>`<h3 class="vgrp">${esc(g)}</h3><div class="modes">${VIDS.map((m,i)=>m.g===g?`<button class="mode" data-a="vsel" data-v="${i}"><span class="ico" style="background:${TILES[i%4]}" aria-hidden="true">${ico('vid')}</span><span class="mt">${esc(m.t)}</span><span class="ms">${m.s.length} scènes, environ ${esc(m.d)}</span></button>`:'').join('')}</div>`).join('')}</section>`;
 }
-function vOpen(i){vSfx('pop');vCtx();try{if(window.speechSynthesis){speechSynthesis.cancel();const u0=new SpeechSynthesisUtterance(' ');u0.volume=0;speechSynthesis.speak(u0);}}catch(e){}try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{vVoice=null;};}}catch(e){}stopVid();vp={v:+i,i:0,el:0,playing:true,last:null,raf:0};vRender();}
+function vOpen(i){logWork();vSfx('pop');vCtx();try{if(window.speechSynthesis){speechSynthesis.cancel();const u0=new SpeechSynthesisUtterance(' ');u0.volume=0;speechSynthesis.speak(u0);}}catch(e){}try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{vVoice=null;};}}catch(e){}stopVid();vp={v:+i,i:0,el:0,playing:true,last:null,raf:0};vRender();}
 function vRender(){
   if(vp&&vp.raf)cancelAnimationFrame(vp.raf);
   const m=VIDS[vp.v],sc=m.s[vp.i];vp.el=0;vp.last=null;vp.prevEl=null;
@@ -12195,6 +12319,7 @@ const acts={
   sesother:()=>{const q=sesGet(),p=planToday(),ids=MCAT.filter(m=>chList(m.id).length).map(m=>m.id),n=ids[(ids.indexOf(p.cat)+1)%ids.length];if(!S.seq)S.seq={};q.cat=n;q.idx=(S.seq[n]||0)%Math.max(1,chList(n).length);q.done={};q.adv=0;save();keepScroll=true;home();},
   ftset:v=>{const a=String(v).split(':');if(a[0]==='w')S.ftw=+a[1];else S.ftb=+a[1];save();keepScroll=true;home();},
   calm0:()=>{S.calm=false;save();keepScroll=true;home();},calm1:()=>{S.calm=true;save();keepScroll=true;home();},ftimer:()=>{ftToggle();keepScroll=true;home();},
+  ser:v=>serGo(v),dfagain:()=>{if(dfL)dfBegin(dfL.items,dfL.label);},pk:(v,b)=>pkToggle(v,b),pkclr:()=>pkClear(),pkgo:()=>startDef(true),dfshow:()=>dfShow(),dfok:()=>dfRate(1),dfko:()=>dfRate(0),
   wshow:()=>wrShow(),wc:v=>wrTick(+v),wnext:()=>wrNext(),
   ml:v=>mLeft(+v),
   mr:v=>mRight(+v),
