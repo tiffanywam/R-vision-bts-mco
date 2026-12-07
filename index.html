@@ -332,6 +332,7 @@ button.chrow[aria-pressed="true"]{border-color:var(--olive);background:#e6e9d6}
 .vf .va{text-align:center;color:var(--ink);opacity:.5;line-height:1.3;font-size:1rem}
 .vtw{overflow-x:auto;margin:0 0 14px}
 .vtw .tbl{font-size:.82rem}
+.vtw .tbl.w5{font-size:.6rem}.vtw .tbl.w5 th,.vtw .tbl.w5 td{padding:6px 2px;white-space:nowrap}.vtw .tbl.w5 th{white-space:normal;font-size:.56rem}
 .vx{background:var(--olive-soft);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:.9rem}
 .vx b{display:block;margin-bottom:2px}
 .more .vt,.more .vf,.more .vtw,.more .dl{margin-top:10px}
@@ -390,6 +391,19 @@ button.chrow[aria-pressed="true"]{border-color:var(--olive);background:#e6e9d6}
 @keyframes vseg{to{opacity:.55}}
 .vcap{font-style:normal;font-size:1.02rem;line-height:1.5;padding:.7rem .9rem;border-radius:12px;background:rgba(0,0,0,.045);border-left:4px solid #2b2b2b;margin:.7rem 0}
 .vidp .vscr{accent-color:#2b2b2b}
+
+.vcalc{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 14px}
+.vcalc small,.vcmp>small,.vch2>small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.vcr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.vcr b{white-space:nowrap}
+.vcres{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--olive,#5F6544);color:#fff;font-weight:700}
+.vcres b{font-size:1.05rem;text-align:right}
+.vcmp{margin:0 0 14px}
+.vch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.vch b{padding:8px 10px;border-radius:10px;color:#2b2b2b;font-size:.85rem;text-align:center}
+.vcl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.vcl span{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.85rem}
+.vch2{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 10px 6px;margin:0 0 14px;color:var(--ink)}
 @media (prefers-color-scheme:dark){.vcap{background:rgba(255,255,255,.07);border-left-color:#ddd}.vchip{background:#ddd;color:#111}.vseg i.d{background:#ddd}}
 @media (prefers-reduced-motion:reduce){.vwrap .vsvg,.vseg i.c{animation:none}}
 
@@ -9295,6 +9309,630 @@ Object.keys(RXO).forEach(k=>{if(GL[k])GL[k].rx=RXO[k];});
 window.__GONEW=[nf,nn,nw,nq];
 })();
 
+/* ---------------- Cours : Gérer les approvisionnements (notions, cartes, exercices) ---------------- */
+(function(){
+const K='gostock';
+const N=[
+[`Le coût de gestion des approvisionnements`,/coût de gestion|approvisionnement/i,
+`C'est quoi ? Gérer les approvisionnements, c'est décider quand et combien commander. Ce n'est pas gratuit. Le coût de gestion est la somme de deux coûts : 1) le coût de possession (garder le stock) et 2) le coût de passation (passer les commandes). Quand l'un baisse, l'autre monte. Le but du manager est de trouver le nombre de commandes où le total est le plus bas.`,
+[[`Approvisionnement`,`Le fait de commander et de recevoir des produits pour avoir du stock.`],[`Coût de possession`,`Ce que coûte le fait de garder le stock.`],[`Coût de passation`,`Ce que coûte le fait de passer une commande.`]],
+`Coût de gestion = coût de possession + coût de passation. Magasin Avicenne, 3 commandes dans l'année : 45 euros de passation + 4 000 euros de possession = 4 045 euros.`],
+[`Le stock moyen (SM)`,/stock moyen/i,
+`C'est quoi ? Le stock moyen, c'est la quantité (ou la valeur) de stock que l'on a en moyenne pendant la période. Un stock part plein au moment de la livraison, puis se vide petit à petit. En moyenne, il est à moitié plein. Deux formules : SM = (stock initial + stock final) / 2, ou SM = consommation prévue / (2 x N), avec N le nombre de commandes. Plus on commande rarement, plus le stock moyen est grand.`,
+[[`SI`,`Stock initial : le stock au début.`],[`SF`,`Stock final : le stock à la fin.`],[`N`,`Le nombre de commandes dans l'année.`]],
+`Avicenne consomme 1 200 000 euros de farine par an. Avec 1 commande : SM = 1 200 000 / (2 x 1) = 600 000 euros. Avec 3 commandes : SM = 1 200 000 / (2 x 3) = 200 000 euros.`],
+[`Le coût de possession du stock`,/coût de possession|possession du stock/i,
+`C'est quoi ? C'est ce que coûte le fait de garder un stock. On paie pour le gérer : loyer de l'entrepôt, personnel, assurance. Et on paie pour le financer : les intérêts de la banque. Ces dépenses dépendent du stock moyen : plus il est grand, plus on paie. Coût de possession = stock moyen x taux de possession.`,
+[[`Entrepôt`,`Le local où l'on garde le stock.`],[`Financer`,`Trouver l'argent pour acheter le stock, souvent avec un prêt qui coûte des intérêts.`]],
+`Avec un stock moyen de 600 000 euros et un taux de 2 % : 600 000 x 0,02 = 12 000 euros. Avec un stock moyen de 200 000 euros : 200 000 x 0,02 = 4 000 euros.`],
+[`Le taux de possession`,/taux de possession/i,
+`C'est quoi ? Le taux de possession dit combien coûte le stock, en pourcentage de sa valeur moyenne. Formule : taux = coût de possession en euros / stock moyen en valeur. Un taux de 2 % veut dire que garder 100 euros de stock coûte 2 euros.`,
+[[`Pourcentage`,`Une part sur 100.`],[`Valeur`,`Le prix en euros du stock.`]],
+`Dépenses de possession : 30 000 euros. Stock moyen : 1 500 000 euros. Taux = 30 000 / 1 500 000 = 0,02, soit 2 %.`],
+[`Le coût de passation d'une commande`,/passation/i,
+`C'est quoi ? C'est ce que coûte chaque commande passée : le travail des salariés qui commandent, le papier, les appels et messages au fournisseur. Plus on passe de commandes, plus ce coût est élevé. Coût de passation total = coût d'une commande x nombre de commandes.`,
+[[`Passer une commande`,`Demander des produits au fournisseur.`],[`Coût unitaire`,`Le coût pour une seule commande.`]],
+`Une commande coûte 15 euros. Le manager passe 10 commandes dans le mois : 15 x 10 = 150 euros.`],
+[`Les deux coûts évoluent en sens inverse`,/sens inverse|arbitrage/i,
+`C'est quoi ? Quand on passe moins de commandes, le coût de passation baisse, mais le stock moyen augmente donc le coût de possession monte. Quand on passe plus de commandes, c'est l'inverse. Il faut donc faire un choix, un arbitrage, pour trouver le meilleur nombre de commandes. C'est tout l'enjeu du chapitre.`,
+[[`Arbitrage`,`Un choix entre deux solutions qui ont chacune des avantages et des défauts.`],[`Minimiser`,`Rendre le plus petit possible.`]],
+`Avicenne, coût de gestion sur l'année. 1 commande : 15 + 12 000 = 12 015 euros. 3 commandes : 45 + 4 000 = 4 045 euros. 100 commandes : 1 500 + 120 = 1 620 euros.`],
+[`La rupture de stock (la pénurie)`,/rupture|pénurie/i,
+`C'est quoi ? La rupture de stock, c'est quand on ne peut plus vendre parce qu'il n'y a plus assez de produits. Elle coûte très cher : on perd le chiffre d'affaires de la vente (donc la marge), et on peut perdre des clients qui vont ensuite chez le concurrent.`,
+[[`Pénurie`,`Autre mot pour rupture de stock.`],[`Concurrent`,`Un autre magasin qui vend la même chose.`]],
+`Une paire de baskets coûte 90 euros. Le magasin n'en a plus et rate 3 ventes : il perd 90 x 3 = 270 euros de chiffre d'affaires, et 3 clients risquent de ne plus revenir.`],
+[`Trop de stock ou trop peu : les inconvénients`,/inconvénient|grande quantité|petite quantité/i,
+`C'est quoi ? Il y a deux extrêmes. Commander en grande quantité : il faut de la place (problème physique), cela coûte cher et pèse sur la trésorerie (problème financier), et on risque de garder des produits que plus personne ne veut (problème commercial). Commander en petite quantité : il faut commander souvent, ce qui prend du temps et coûte de l'argent, et chaque livraison peut être facturée. Le bon choix est entre les deux.`,
+[[`Surstockage`,`Avoir trop de stock.`],[`Trésorerie`,`L'argent disponible.`],[`Rentabilité`,`Le fait de gagner de l'argent par rapport à ce qu'on a investi.`]],
+`Un magasin commande 6 mois de yaourts d'un coup : il manque de place, et les yaourts risquent de se périmer. Il vaut mieux commander plus souvent, en plus petite quantité.`],
+[`Le stock minimum`,/stock minimum/i,
+`C'est quoi ? Le stock minimum est le stock qui couvre les ventes pendant que l'on attend la livraison. Formule : ventes par jour x nombre de jours de livraison. Si le stock descend en dessous, on risque la rupture avant l'arrivée de la commande.`,
+[[`Délai de livraison`,`Le temps entre la commande et l'arrivée des produits.`]],
+`Le magasin vend 40 paires de chaussures par jour. La livraison prend 3 jours. Stock minimum = 40 x 3 = 120 paires.`],
+[`Le stock de sécurité`,/stock de sécurité/i,
+`C'est quoi ? Le stock de sécurité est une réserve en plus. Elle sert à se protéger si la livraison est en retard ou si les ventes montent plus que prévu. En principe, on ne s'en sert pas : elle reste là au cas où. Le manager choisit sa quantité.`,
+[[`Retard`,`Quand la livraison arrive après la date prévue.`],[`Hausse inhabituelle`,`Une augmentation des ventes que l'on n'attendait pas.`]],
+`Le fournisseur peut avoir une demi-journée de retard. Avec 40 paires vendues par jour, une demi-journée fait 20 paires : le stock de sécurité est fixé à 20 paires.`],
+[`Le stock d'alerte (le point de commande)`,/stock d'alerte|point de commande/i,
+`C'est quoi ? Le stock d'alerte est le niveau de stock où l'on doit passer commande. On l'appelle aussi le point de commande. Formule : stock d'alerte = stock minimum + stock de sécurité. Dès que le stock atteint ce niveau, on commande, et pendant qu'on attend la livraison on vend avec le stock qui reste.`,
+[[`Déclencher`,`Faire démarrer une action.`]],
+`Stock minimum 120 + stock de sécurité 20 = stock d'alerte de 140 paires. Dès que le stock arrive à 140, on lance la commande.`],
+[`Demande régulière ou demande irrégulière`,/demande régulière|demande irrégulière|irrégulière/i,
+`C'est quoi ? La demande est régulière quand on vend à peu près la même quantité chaque jour ou chaque mois : on peut alors commander toujours la même quantité. Elle est irrégulière quand les ventes changent beaucoup (par exemple plus en fin de semaine) : il faut alors adapter les dates et les quantités aux prévisions de ventes.`,
+[[`Régulière`,`Qui reste à peu près pareille.`],[`Prévision`,`Une estimation des ventes futures.`]],
+`Des sacs de farine vendus toute l'année au même rythme : demande régulière. Du riz qui se vend 40 sacs le lundi et 120 le samedi : demande irrégulière.`],
+[`Le nombre optimal de commandes (N)`,/nombre optimal|\bN\b.*commande/i,
+`C'est quoi ? C'est le nombre de commandes qui donne le coût de gestion le plus bas. On le calcule avec la formule : N = racine carrée de (C x PU x T / (2 x P)). C est la consommation de la période. PU est le coût d'achat d'un produit. T est le taux de possession. P est le coût d'une commande. On arrondit toujours N à l'entier supérieur. Étapes : 1) Je calcule C x PU x T. 2) Je divise par 2 x P. 3) Je prends la racine carrée. 4) J'arrondis vers le haut.`,
+[[`Racine carrée`,`Le nombre qui, multiplié par lui-même, donne le résultat. Touche √ de la calculatrice.`],[`Entier supérieur`,`Le nombre entier juste au-dessus. 3,9 devient 4.`]],
+`Avicenne vend 18 000 sacs de farine par an. Achat 1,30 euro le sac, commande 15 euros, taux 2 %. 18 000 x 1,30 x 0,02 = 468. 468 / 30 = 15,6. Racine carrée de 15,6 = environ 3,9. On arrondit à 4 commandes.`],
+[`La quantité optimale à commander (Q)`,/quantité optimale|\bQ\b/i,
+`C'est quoi ? C'est la quantité à commander à chaque fois quand la demande est régulière. Formule : Q = C / N, avec C la consommation de la période et N le nombre optimal de commandes. On arrondit aussi à l'entier supérieur. Ensuite on répartit les livraisons à intervalles réguliers dans l'année.`,
+[[`Intervalle`,`Le temps entre deux livraisons.`]],
+`Avicenne : C = 18 000 sacs, N = 4. Q = 18 000 / 4 = 4 500 sacs. Quatre livraisons : début janvier, avril, juillet et octobre.`],
+[`Vérifier avec un tableur`,/tableur/i,
+`C'est quoi ? Pour être sûr du bon nombre de commandes, on fait un tableau avec N = 1, 2, 3, 4, 5, 6... Pour chaque ligne, on calcule : stock moyen en quantité (C / 2N), stock moyen en valeur (x coût d'achat), coût de possession (x taux), coût de passation (N x P), coût de gestion (possession + passation) et quantité Q. On choisit la ligne où le coût de gestion est le plus petit.`,
+[[`Tableur`,`Un logiciel avec des tableaux et des formules, comme Excel.`],[`Ligne`,`Une rangée du tableau.`]],
+`Avicenne, 18 000 sacs. Coût de gestion : N=1 : 249 euros. N=2 : 147. N=3 : 123. N=4 : 118,50. N=5 : 121,80. N=6 : 129. Le plus petit est 118,50 euros avec 4 commandes : cela confirme la formule.`],
+[`Demande irrégulière : calculer le besoin`,/besoin/i,
+`C'est quoi ? Quand les ventes changent d'un jour à l'autre, on commence par calculer le besoin : tout ce qu'il faut commander sur la période. Besoin = ventes prévues + stock de sécurité - stock initial. On ajoute le stock de sécurité car on veut en garder à la fin. On retire le stock initial car on l'a déjà.`,
+[[`Stock initial`,`Ce qu'il y a en stock au début.`],[`Ventes prévues`,`Ce qu'on pense vendre.`]],
+`Avicenne, riz sur 6 jours. Ventes : 40 + 35 + 50 + 80 + 90 + 120 = 415. Stock de sécurité 75. Stock initial 30. Besoin = 415 + 75 - 30 = 460 sacs.`],
+[`Construire un programme de commandes (demande irrégulière)`,/programme/i,
+`C'est quoi ? Un programme d'approvisionnement dit quand commander et combien. Étapes : 1) Je calcule le besoin. 2) Je fais le tableau des coûts pour choisir le nombre de commandes (ici 2 ou 3). 3) Je regarde les prévisions de ventes pour répartir les quantités : on commande plus quand on vend plus. Ce programme est une suggestion : le manager l'ajuste chaque jour.`,
+[[`Programme`,`Le plan des commandes : dates et quantités.`],[`Ajuster`,`Modifier un peu pour s'adapter.`]],
+`Avicenne choisit 2 commandes (coût minimum 55,30 euros). Commande du lundi : 75 + (40 + 35 + 50) - 30 = 170 sacs. Commande du jeudi : 80 + 90 + 120 = 290 sacs. Total : 460 sacs.`],
+[`Approvisionnement avec contraintes du fournisseur`,/contrainte/i,
+`C'est quoi ? Parfois le fournisseur impose ses règles. Soit une quantité fixe (par exemple des palettes de 150 sacs), soit une date fixe (par exemple tous les lundis). On utilise alors deux méthodes : la méthode du point de commande (quantité fixe, date variable) et la gestion calendaire (date fixe, quantité variable).`,
+[[`Contrainte`,`Une règle imposée.`],[`Palette`,`Un support avec des cartons empilés, livré en une fois.`]],
+`Quantité fixe : le fournisseur livre seulement des palettes de 150 sacs. Date fixe : le fournisseur livre seulement les lundis et vendredis.`],
+[`La méthode du point de commande`,/méthode du point de commande/i,
+`C'est quoi ? On commande une quantité fixe dès que le stock atteint le stock d'alerte. La date de commande change selon la vitesse à laquelle on vend. Étapes chaque jour : 1) Stock avant livraison = stock initial - ventes prévues. 2) Si ce stock est inférieur au stock d'alerte, je commande. 3) Livraison = la quantité fixe (ex : 150). 4) Stock final = stock avant livraison + livraison.`,
+[[`Stock avant livraison`,`Le stock après les ventes du jour, avant l'arrivée de la livraison.`]],
+`Avicenne : stock minimum 50 + sécurité 75 = alerte de 125 sacs. Lundi : 30 - 70 = -40, inférieur à 125, donc commande de 150 sacs. Mercredi : 205 - 70 = 135, pas inférieur à 125, donc pas de commande.`],
+[`La méthode de la gestion calendaire`,/gestion calendaire|calendaire/i,
+`C'est quoi ? Le fournisseur livre seulement à des dates précises. On fait varier la quantité pour avoir assez de stock jusqu'à la prochaine livraison. Étapes : 1) Besoin = ventes prévues jusqu'à la prochaine livraison + stock de sécurité. 2) Quantité à commander = besoin - stock initial. 3) Je regarde la date limite de commande (ex : J-2 jours ouvrables).`,
+[[`Calendaire`,`Qui suit un calendrier, des dates fixes.`],[`J-2`,`Deux jours ouvrables avant la livraison.`],[`Jours ouvrables`,`Les jours de travail, du lundi au samedi.`]],
+`Livraisons le lundi et le vendredi, sécurité 75. Besoin du lundi : (70 + 55 + 70 + 50) + 75 = 320. Stock initial 30 donc commande de 290. Cette commande doit être faite au plus tard le vendredi d'avant.`],
+[`Choisir la bonne méthode : les 4 situations`,/quatre situations|4 situations|comparer/i,
+`C'est quoi ? Pour savoir quelle méthode utiliser, je regarde la situation. Demande régulière, sans contrainte : formule N puis Q. Demande irrégulière, sans contrainte : on fixe N avec les coûts puis on adapte aux prévisions. Fournisseur qui impose une quantité : point de commande. Fournisseur qui impose des dates : gestion calendaire.`,
+[[`Scénario`,`Une situation possible.`]],
+`Mon fournisseur livre seulement des palettes de 100 : point de commande. Mon fournisseur passe seulement le mardi : gestion calendaire.`]
+];
+const C=[
+[`Coût de gestion des approvisionnements`,`C'est quoi ? Coût de possession + coût de passation. Les deux évoluent en sens inverse selon le nombre de commandes.`],
+[`Stock moyen (SM)`,`(SI + SF) / 2, ou consommation prévue / (2 x N). Exemple : 1 200 000 / (2 x 3) = 200 000 euros.`],
+[`Taux de possession`,`Coût de possession / stock moyen en valeur. Exemple : 30 000 / 1 500 000 = 2 %.`],
+[`Coût de possession du stock`,`Stock moyen x taux de possession. Exemple : 600 000 x 2 % = 12 000 euros.`],
+[`Coût de passation d'une commande`,`Ce que coûte une commande (salaires, papier, appels). Total = coût d'une commande x nombre de commandes. 15 x 10 = 150 euros.`],
+[`Rupture de stock (pénurie)`,`Impossible de vendre car il n'y a plus de stock. Perte de chiffre d'affaires, de marge et de clients. Exemple : 3 baskets à 90 euros = 270 euros perdus.`],
+[`Stock minimum`,`Ventes par jour x jours de livraison. Exemple : 40 x 3 = 120 paires.`],
+[`Stock de sécurité (cours)`,`Réserve fixée par le manager contre les retards ou hausses de ventes. En principe, on ne l'utilise pas. Exemple : 20 paires.`],
+[`Stock d'alerte`,`Stock minimum + stock de sécurité. C'est le point de commande. Exemple : 120 + 20 = 140.`],
+[`Demande régulière`,`Mêmes quantités vendues sur toute la période : on commande toujours la même quantité.`],
+[`Demande irrégulière`,`Ventes qui changent beaucoup : on adapte dates et quantités aux prévisions de vente.`],
+[`Formule du nombre optimal de commandes N`,`N = racine carrée de (C x PU x T / (2 x P)), arrondi à l'entier supérieur.`],
+[`Quantité optimale Q`,`Q = C / N, arrondie à l'entier supérieur. Exemple : 18 000 / 4 = 4 500 sacs.`],
+[`Besoin (demande irrégulière)`,`Ventes prévues + stock de sécurité - stock initial. Exemple : 415 + 75 - 30 = 460.`],
+[`Méthode du point de commande`,`Quantité fixe, date variable. On commande dès que le stock avant livraison est inférieur au stock d'alerte.`],
+[`Stock avant livraison`,`Stock initial - ventes prévues du jour. On le compare au stock d'alerte.`],
+[`Gestion calendaire`,`Date de livraison fixe, quantité variable. Besoin = ventes jusqu'à la prochaine livraison + stock de sécurité. Quantité = besoin - stock initial.`],
+[`J-2 (jours ouvrables)`,`La commande doit être passée 2 jours ouvrables avant la livraison. Pour une livraison le lundi : commande le vendredi.`]
+];
+const Qs=[
+[`Que contient le coût de gestion des approvisionnements ?`,`Le coût de possession et le coût de passation`,[`Le coût d'achat et la TVA`,`Les salaires et les impôts`,`La marge et le stock`],`Coût de gestion = possession + passation.`],
+[`Quand on passe moins de commandes dans l'année, que devient le stock moyen ?`,`Il augmente`,[`Il diminue`,`Il ne change pas`,`Il devient nul`],`Moins de commandes : on commande de grosses quantités, donc le stock moyen est plus grand.`],
+[`Consommation de 1 200 000 euros, 3 commandes. Quel est le stock moyen ?`,`200 000 euros`,[`600 000 euros`,`400 000 euros`,`3 600 000 euros`],`1 200 000 / (2 x 3) = 200 000.`],
+[`Dépenses de possession 30 000 euros, stock moyen 1 500 000 euros. Taux de possession ?`,`2 %`,[`5 %`,`20 %`,`0,2 %`],`30 000 / 1 500 000 = 0,02 = 2 %.`],
+[`Stock moyen de 600 000 euros, taux de 2 %. Coût de possession ?`,`12 000 euros`,[`4 000 euros`,`1 200 euros`,`30 000 euros`],`600 000 x 0,02 = 12 000.`],
+[`Une commande coûte 15 euros. On passe 10 commandes. Coût de passation ?`,`150 euros`,[`15 euros`,`25 euros`,`1 500 euros`],`15 x 10 = 150.`],
+[`3 paires perdues à 90 euros à cause d'une rupture. Chiffre d'affaires perdu ?`,`270 euros`,[`90 euros`,`30 euros`,`180 euros`],`90 x 3 = 270.`],
+[`Ventes de 40 paires par jour, livraison en 3 jours. Stock minimum ?`,`120 paires`,[`43 paires`,`37 paires`,`140 paires`],`40 x 3 = 120.`],
+[`Stock minimum 120 et stock de sécurité 20. Stock d'alerte ?`,`140`,[`100`,`120`,`2 400`],`120 + 20 = 140.`],
+[`À quoi sert le stock de sécurité ?`,`À se protéger des retards et des hausses de ventes`,[`À vendre en priorité`,`À réduire les impôts`,`À faire des promotions`],`C'est une réserve qu'on n'utilise pas en principe.`],
+[`Quand arrondit-on N et Q dans la formule du cours ?`,`Toujours à l'entier supérieur`,[`Toujours à l'entier inférieur`,`Jamais`,`Au dixième`],`Le cours demande l'entier supérieur : 3,9 devient 4.`],
+[`18 000 sacs, 4 commandes. Quelle est la quantité optimale Q ?`,`4 500 sacs`,[`72 000 sacs`,`3 600 sacs`,`4 000 sacs`],`18 000 / 4 = 4 500.`],
+[`Ventes 415, stock de sécurité 75, stock initial 30. Quel est le besoin ?`,`460`,[`370`,`520`,`415`],`415 + 75 - 30 = 460.`],
+[`Le fournisseur livre seulement des palettes de 150. Quelle méthode utilise-t-on ?`,`Le point de commande`,[`La gestion calendaire`,`La formule de N seulement`,`Aucune`],`Quantité fixe, date variable.`],
+[`Le fournisseur livre seulement les lundis et vendredis. Quelle méthode utilise-t-on ?`,`La gestion calendaire`,[`Le point de commande`,`La formule de N seulement`,`Le CUMP`],`Date fixe, quantité variable.`],
+[`Stock initial 30, ventes 70, stock d'alerte 125. Que fait-on ?`,`On commande, car 30 - 70 = -40 est inférieur à 125`,[`On ne commande pas`,`On attend le lendemain`,`On vend plus cher`],`Le stock avant livraison est inférieur au stock d'alerte.`],
+[`Besoin du lundi : ventes jusqu'au vendredi 245, stock initial 75. Quantité à livrer ?`,`170`,[`320`,`75`,`245`],`245 - 75 = 170.`],
+[`Livraison le lundi avec commande à J-2. Quand commande-t-on ?`,`Au plus tard le vendredi d'avant`,[`Le dimanche`,`Le lundi matin`,`Le mercredi d'avant`],`2 jours ouvrables avant le lundi : vendredi.`]
+];
+const W=[
+[`Coût de gestion pour 2, 4 et 8 commandes`,`Le magasin Avicenne consomme 1 200 000 euros de farine par an. Une commande coûte 15 euros. Le taux de possession est de 2 %.`,[
+[`Calcule le coût de gestion pour 2 commandes.`,`SM = 1 200 000 / (2 x 2) = 300 000 euros. Possession = 300 000 x 2 % = 6 000 euros. Passation = 2 x 15 = 30 euros. Coût de gestion = 6 030 euros.`,[`J'ai calculé le stock moyen`,`J'ai calculé possession et passation`,`J'ai trouvé 6 030`]],
+[`Calcule pour 4 commandes puis pour 8 commandes et compare.`,`4 commandes : SM = 150 000, possession 3 000, passation 60, total 3 060 euros. 8 commandes : SM = 75 000, possession 1 500, passation 120, total 1 620 euros. Plus on commande, plus le coût de gestion baisse ici, car le coût de possession est très élevé.`,[`J'ai trouvé 3 060`,`J'ai trouvé 1 620`,`J'ai comparé`]],
+[`Calcule le nombre optimal de commandes avec la formule (C en valeur).`,`N = racine carrée de (1 200 000 x 0,02 / (2 x 15)) = racine carrée de 800 = environ 28,3. On arrondit à 29 commandes.`,[`J'ai calculé 24 000 / 30 = 800`,`J'ai fait la racine carrée`,`J'ai arrondi à l'entier supérieur`]]]],
+[`Calculer les niveaux de stock`,`Un magasin de chaussures vend 40 paires par jour. La livraison prend 3 jours. Le fournisseur peut avoir une demi-journée de retard.`,[
+[`Calcule le stock minimum, le stock de sécurité et le stock d'alerte.`,`Stock minimum = 40 x 3 = 120. Stock de sécurité = 40 x 0,5 = 20. Stock d'alerte = 120 + 20 = 140 paires.`,[`J'ai trouvé 120`,`J'ai trouvé 20`,`J'ai trouvé 140`]],
+[`Que se passe-t-il quand le stock atteint 140 ? Et si la livraison passe à 4 jours ?`,`On passe commande. Si la livraison prend 4 jours : stock minimum 160, stock d'alerte 180 (160 + 20).`,[`J'ai dit qu'on commande à 140`,`J'ai recalculé avec 4 jours`]]]],
+[`Demande régulière : N et Q`,`Un magasin vend 7 200 packs d'eau par an. Un pack coûte 2 euros à l'achat. Une commande coûte 20 euros. Le taux de possession est de 3 %.`,[
+[`Calcule le nombre optimal de commandes N.`,`7 200 x 2 x 0,03 = 432. 432 / (2 x 20) = 10,8. Racine carrée de 10,8 = environ 3,3. On arrondit à 4 commandes.`,[`J'ai calculé C x PU x T`,`J'ai divisé par 2 x P`,`J'ai arrondi à 4`]],
+[`Calcule la quantité optimale Q.`,`Q = 7 200 / 4 = 1 800 packs à chaque commande.`,[`J'ai divisé C par N`,`J'ai trouvé 1 800`]]]],
+[`Demande irrégulière : besoin et programme`,`Un magasin vend ces quantités de lait : lundi 20, mardi 30, mercredi 25, jeudi 40, vendredi 45, samedi 60. Le stock de sécurité est de 40. Le stock initial est de 15. Le magasin choisit 2 commandes.`,[
+[`Calcule le besoin sur les 6 jours.`,`Ventes = 20 + 30 + 25 + 40 + 45 + 60 = 220. Besoin = 220 + 40 - 15 = 245.`,[`J'ai additionné les ventes`,`J'ai ajouté la sécurité et retiré le stock initial`,`J'ai trouvé 245`]],
+[`Construis le programme : commande du lundi et commande du jeudi.`,`Lundi : stock de sécurité 40 + ventes lundi à mercredi (20 + 30 + 25 = 75) - stock initial 15 = 100. Jeudi : 40 + 45 + 60 = 145. Total : 100 + 145 = 245, comme le besoin.`,[`J'ai trouvé 100 pour lundi`,`J'ai trouvé 145 pour jeudi`,`J'ai vérifié que le total est 245`]]]],
+[`Méthode du point de commande`,`Le fournisseur livre seulement par palettes de 100, le jour même. Le stock d'alerte est de 90. Prévisions de ventes : lundi 50, mardi 40, mercredi 60, jeudi 30. Stock initial du lundi : 20.`,[
+[`Complète le tableau : stock avant livraison, commande oui ou non, livraison, stock final pour chaque jour.`,`Lundi : 20 - 50 = -30, inférieur à 90, commande, livraison 100, stock final 70. Mardi : 70 - 40 = 30, commande, livraison 100, stock final 130. Mercredi : 130 - 60 = 70, commande, livraison 100, stock final 170. Jeudi : 170 - 30 = 140, pas inférieur à 90, pas de commande, stock final 140.`,[`J'ai calculé le stock avant livraison chaque jour`,`J'ai comparé au stock d'alerte (90)`,`J'ai trouvé 70, 130, 170 puis 140`]]]],
+[`Méthode de la gestion calendaire`,`Le fournisseur livre seulement le lundi et le jeudi. Le stock de sécurité est de 30. Prévisions : lundi 40, mardi 30, mercredi 50, jeudi 45, vendredi 35, samedi 60. Stock initial du lundi : 25.`,[
+[`Calcule la quantité à livrer le lundi.`,`Besoin = (40 + 30 + 50) + 30 = 150. Quantité à livrer = 150 - 25 = 125.`,[`J'ai additionné les ventes du lundi au mercredi`,`J'ai ajouté la sécurité`,`J'ai retiré le stock initial`]],
+[`Calcule la quantité à livrer le jeudi. Le stock au jeudi matin est de 30.`,`Besoin = (45 + 35 + 60) + 30 = 170. Quantité à livrer = 170 - 30 = 140. Le stock de fin de semaine est bien de 30, le stock de sécurité.`,[`J'ai additionné jeudi, vendredi et samedi`,`J'ai trouvé 140`,`J'ai vérifié que le stock final est 30`]]]]
+];
+const nm=new Set(FC.filter(x=>x.cat===K).map(x=>String(x.f).toLowerCase()));
+let a=0,b=0,c=0,d=0;
+N.forEach((n,i)=>{const g={c:K,id:'gop-'+i,t:n[0],rx:n[1],p:n[2],l:n[3],v:[{k:'ex',t:'Exemple de ton cours',x:n[4]}]};GLOSS.push(g);GL[g.id]=g;a++;});
+C.forEach(x=>{if(!nm.has(x[0].toLowerCase())){FC.push(F(K,x[0],x[1]));b++;}});
+Qs.forEach(x=>{QS.push(Q(K,x[0],x[1],x[2],x[3]));c++;});
+W.forEach(w=>{WEX.push({cat:K,t:w[0],ctx:w[1],qs:w[2].map(q=>({q:q[0],model:q[1],crit:q[2]}))});d++;});
+window.__APPRO=[a,b,c,d];
+})();
+
+
+/* ---------------- Visuels premium pour "Comprendre les notions" ---------------- */
+(function(){
+const calc=(t,rows,res)=>({k:'calc',t,rows,res});
+const cmp=(t,cols,rows)=>({k:'cmp',t,cols,rows});
+const chart=(t,labels,vals,hi,unit)=>({k:'chart',t,labels,vals,hi,unit});
+const flow=(items,t)=>({k:'flow',h:t,items});
+const table=(head,rows,t)=>({k:'table',h:t,head,rows});
+const form=(t,x)=>({k:'formula',t,x});
+const tiles=(items,t)=>({k:'tiles',h:t,items});
+const pts=(items,t)=>({k:'points',h:t,items});
+const VIS={
+'gop-0':[form('Formule','Coût de gestion = coût de possession + coût de passation'),cmp('Deux coûts qui bougent en sens inverse',['Possession (garder le stock)','Passation (passer les commandes)'],[['Dépend du stock moyen','Dépend du nombre de commandes'],['Moins de commandes : il monte','Moins de commandes : il baisse'],['Plus de commandes : il baisse','Plus de commandes : il monte']])],
+'gop-1':[form('Deux formules','SM = (SI + SF) / 2     ou     SM = consommation / (2 x N)'),chart('Stock moyen selon le nombre de commandes (en milliers d\'euros)',['1 commande','2 commandes','3 commandes'],[600,300,200],2,' k€')],
+'gop-2':[calc('Calcul',[['Stock moyen','600 000 €'],['Taux de possession','2 %']],['Coût de possession','12 000 €']),form('Formule','Coût de possession = stock moyen x taux de possession')],
+'gop-3':[calc('Calcul',[['Dépenses de possession','30 000 €'],['Stock moyen en valeur','1 500 000 €']],['Taux de possession','2 %']),form('Formule','Taux = coût de possession / stock moyen')],
+'gop-4':[calc('Calcul',[['Coût d\'une commande','15 €'],['Nombre de commandes','10']],['Coût de passation','150 €'])],
+'gop-5':[chart('Coût de gestion selon le nombre de commandes (en euros)',['1 commande','3 commandes','100 commandes'],[12015,4045,1620],2,' €'),table(['Commandes','Passation','Possession','Total'],[['1','15 €','12 000 €','12 015 €'],['3','45 €','4 000 €','4 045 €'],['100','1 500 €','120 €','1 620 €']],'Le détail')],
+'gop-6':[pts(['Je perds la vente (chiffre d\'affaires)','Je perds la marge de cette vente','Je risque de perdre le client pour de bon'],'Les 3 pertes'),calc('Calcul',[['Prix d\'une paire','90 €'],['Paires non vendues','3']],['Chiffre d\'affaires perdu','270 €'])],
+'gop-7':[cmp('Les deux extrêmes',['Grande quantité','Petite quantité'],[['Il faut de la place','Il faut commander souvent'],['L\'argent est bloqué (trésorerie)','Chaque commande prend du temps'],['Risque de produits invendus','Chaque livraison peut être facturée']])],
+'gop-8':[calc('Calcul',[['Ventes par jour','40 paires'],['Jours de livraison','3']],['Stock minimum','120 paires'])],
+'gop-9':[calc('Calcul',[['Ventes par jour','40 paires'],['Retard possible','une demi-journée']],['Stock de sécurité','20 paires'])],
+'gop-10':[{k:'saw',t:'Le stock dans le temps'},calc('Calcul',[['Stock minimum','120'],['Stock de sécurité','20']],['Stock d\'alerte','140'])],
+'gop-11':[cmp('Deux types de demande',['Régulière','Irrégulière'],[['Mêmes ventes chaque jour','Ventes très différentes selon les jours'],['Même quantité à chaque commande','Quantités adaptées aux prévisions'],['Formule N puis Q','Coût de gestion puis programme']])],
+'gop-12':[form('Formule','N = √ ( C x PU x T / (2 x P) )'),flow([['1. Je calcule C x PU x T','18 000 x 1,30 x 0,02 = 468'],['2. Je divise par 2 x P','468 / 30 = 15,6'],['3. Je prends la racine carrée','√15,6 = environ 3,9'],['4. J\'arrondis vers le haut','N = 4 commandes']],'Les 4 étapes')],
+'gop-13':[form('Formule','Q = C / N'),calc('Calcul',[['Consommation','18 000 sacs'],['Nombre de commandes','4']],['Quantité par commande','4 500 sacs']),tiles([['Janvier','4 500 sacs'],['Avril','4 500 sacs'],['Juillet','4 500 sacs'],['Octobre','4 500 sacs']].map(a=>['',a[0],a[1]]),'Les 4 livraisons')],
+'gop-14':[chart('Coût de gestion selon N (en euros, le plus bas est en orange)',['N=1','N=2','N=3','N=4','N=5','N=6'],[249,147,123,118.5,121.8,129],3,' €')],
+'gop-15':[chart('Ventes prévues sur 6 jours (sacs de riz)',['Lun','Mar','Mer','Jeu','Ven','Sam'],[40,35,50,80,90,120],5,''),calc('Calcul du besoin',[['Ventes prévues','415'],['+ Stock de sécurité','75'],['- Stock initial','30']],['Besoin','460 sacs'])],
+'gop-16':[flow([['1. Calculer le besoin','460 sacs'],['2. Choisir N avec les coûts','2 commandes (55,30 €)'],['3. Répartir selon les ventes','Plus de stock quand on vend plus']],'Les étapes'),tiles([['Lundi','Commande de 170 sacs','75 + 125 - 30'],['Jeudi','Commande de 290 sacs','80 + 90 + 120']].map(a=>['',a[0]+' : '+a[1],a[2]]),'Le programme à 2 commandes')],
+'gop-17':[cmp('Quand le fournisseur impose',['Quantité fixe','Date fixe'],[['Exemple : palettes de 150','Exemple : livraison lundi et vendredi'],['Date de commande variable','Quantité variable'],['Méthode du point de commande','Gestion calendaire']])],
+'gop-18':[flow([['1. Stock avant livraison','Stock initial - ventes'],['2. Je compare','Inférieur au stock d\'alerte ?'],['3. Si oui, je commande','Quantité fixe (150 sacs)'],['4. Stock final','Stock avant livraison + livraison']],'Les étapes'),table(['Jour','Stock avant','Commande','Stock final'],[['Lundi','-40','Oui','110'],['Mardi','55','Oui','205'],['Mercredi','135','Non','135'],['Jeudi','85','Oui','235'],['Vendredi','155','Non','155'],['Samedi','65','Oui','215']],'Programme du cours (alerte = 125)')],
+'gop-19':[flow([['1. Besoin','Ventes jusqu\'à la prochaine livraison + stock de sécurité'],['2. Quantité à livrer','Besoin - stock initial'],['3. Date limite','Commande à J-2 jours ouvrables']],'Les étapes'),calc('Livraison du lundi',[['Ventes lundi à jeudi','245'],['+ Stock de sécurité','75'],['- Stock initial','30']],['Quantité à livrer','290 sacs'])],
+'gop-20':[table(['Situation','Méthode'],[['Demande régulière, sans contrainte','Formule N puis Q'],['Demande irrégulière, sans contrainte','Coût de gestion puis prévisions'],['Fournisseur : quantité fixe','Point de commande'],['Fournisseur : date fixe','Gestion calendaire']])],
+'gox-gocycle-0':[flow([['Achat','J\'achète au fournisseur'],['Stockage','Je garde les produits'],['Vente','Je vends au client'],['Encaissement','Je reçois l\'argent']],'Le cycle')],
+'gox-gocycle-1':[calc('Le décalage',[['Je paie mon fournisseur','30 mars'],['Mon client me paie','30 avril']],['J\'avance l\'argent pendant','30 jours'])],
+'gox-godoc-0':[flow([['Devis','Le prix proposé'],['Bon de commande','Le client commande'],['Bon de livraison','Le client signe à la réception'],['Facture','Demande de paiement'],['Règlement','Le client paie']],'L\'ordre')],
+'gox-godoc-1':[calc('Exemple d\'avoir',[['Bouteilles rendues','5'],['Prix d\'une bouteille','3 €']],['Avoir à établir','15 €'])],
+'gox-gostock-0':[{k:'saw',t:'Le stock dans le temps'},calc('Point de commande',[['Ventes par jour x délai','12 x 4 = 48'],['+ Stock de sécurité','30']],['Point de commande','78 packs'])],
+'gox-gostock-1':[calc('Rotation et durée',[['Coût d\'achat des ventes','60 000 €'],['Stock moyen','5 000 €'],['Rotation = 60 000 / 5 000','12 fois']],['Durée de stockage = 360 / 12','30 jours'])],
+'gox-gofin-0':[calc('Calcul du BFR',[['Stocks','30 000 €'],['+ Créances clients','20 000 €'],['- Dettes fournisseurs','25 000 €']],['BFR','25 000 €'])],
+'gox-gofin-1':[calc('Trésorerie nette',[['FRNG','35 000 €'],['- BFR','25 000 €']],['Trésorerie nette','10 000 € (positive)'])],
+'gox-gores-0':[flow([['Ventes de marchandises','Ce que je vends'],['Marge commerciale','Ventes - coût d\'achat des ventes'],['Valeur ajoutée','Ce que je crée en plus'],['EBE','Avant amortissements et impôts'],['Résultat d\'exploitation','Après amortissements'],['Résultat net','Le bénéfice final']],'De haut en bas')],
+'gox-gores-1':[calc('Calcul',[['Achats','50 000 €'],['+ Stock initial','8 000 €'],['- Stock final','6 000 €']],['Coût d\'achat des ventes','52 000 €'])],
+'gox-gocout-0':[cmp('Comment les reconnaître',['Charge fixe','Charge variable'],[['Ne change pas avec les ventes','Change avec les ventes'],['Loyer, assurance','Achat des produits, sacs de caisse'],['Je paie même si je vends 0','Je paie plus si je vends plus']])],
+'gox-gocout-1':[form('Formule','Seuil de rentabilité = charges fixes / taux de MCV'),calc('Calcul',[['Charges fixes','60 000 €'],['Taux de MCV','40 %']],['Seuil de rentabilité','150 000 €'])],
+'gox-goprix-0':[cmp('Marge ou marque ?',['Taux de marge','Taux de marque'],[['Marge / prix d\'achat HT','Marge / prix de vente HT'],['Exemple : 4 / 8 = 50 %','Exemple : 4 / 12 = 33,3 %'],['Peut dépasser 100 %','Toujours sous 100 %']])],
+'gox-goprix-1':[pts(['Mon coût : achat et charges','Les concurrents : leurs prix','Le client : ce qu\'il accepte de payer'],'Les 3 regards')],
+'gox-gorisque-0':[flow([['Vérifier le client','Avant de vendre'],['Demander un acompte','Une part payée tout de suite'],['Relancer','Message ou appel si retard'],['Mise en demeure','Lettre officielle'],['Action en justice','En dernier recours']],'Quand un client ne paie pas')],
+'gox-gorisque-1':[cmp('Prévenir ou couvrir',['Prévention','Couverture'],[['Avant le problème','Après le problème'],['Éviter qu\'il arrive','Se protéger des conséquences'],['Contrôler les dates','Prendre une assurance']])],
+'gox-goprev-0':[cmp('Deux idées',['Tendance','Saisonnalité'],[['Le sens général sur plusieurs années','Ce qui revient chaque année'],['Les ventes montent ou baissent','Plus de ventes à certaines périodes'],['Ex : de plus en plus de ventes','Ex : plus de ventes en décembre']])],
+'gox-goprev-1':[calc('Moyenne mobile sur 3 mois',[['Ventes','100, 120, 110'],['Somme','330']],['Moyenne = 330 / 3','110'])],
+'gox-gobudget-0':[cmp('Prévu et réalisé',['Prévu (budget)','Réalisé (réel)'],[['Calculé avant','Constaté après'],['Ex : 50 000 € de ventes','Ex : 46 000 € de ventes'],['Sert de guide','Sert à contrôler']])],
+'gox-gobudget-1':[calc('Écart sur les ventes',[['Réel','46 000 €'],['- Prévu','50 000 €']],['Écart','-4 000 € (-8 %) : défavorable'])],
+'gox-goemp-0':[cmp('Emprunt ou crédit-bail',['Emprunt','Crédit-bail'],[['Je suis propriétaire tout de suite','Je loue avec option d\'achat'],['Je rembourse + intérêts','Je paie des loyers'],['Plus d\'argent au départ','Moins d\'argent au départ']])],
+'gox-goemp-1':[calc('Amortissement linéaire',[['Prix du bien','12 000 €'],['Durée de vie','5 ans']],['Amortissement par an','2 400 € (20 %)'])],
+'gox-goinv-0':[chart('Gains cumulés (en euros) pour un investissement de 10 000 €',['An 1','An 2','An 3'],[4000,8000,12000],2,' €'),calc('Délai',[['Après 2 ans','8 000 €'],['Il reste','2 000 € = 0,5 an']],['Délai de récupération','2,5 ans'])],
+'gox-goinv-1':[calc('VAN à 10 %',[['Flux actualisés','3 636 + 3 306 + 3 005 = 9 947'],['- Investissement','10 000']],['VAN','-53 € (à peine négative)'])],
+'gox-goperf-0':[tiles([['','Panier moyen','CA / nombre de tickets'],['','CA au m²','CA / surface'],['','Taux de transformation','Acheteurs / visiteurs'],['','Rentabilité','Résultat / CA']],'Des indicateurs')],
+'gox-goperf-1':[calc('Calculs',[['Panier moyen = 300 000 / 12 000','25 €'],['CA au m² = 300 000 / 150','2 000 €']],['Deux indicateurs','Panier 25 € et 2 000 €/m²'])]
+};
+let n=0;
+Object.keys(VIS).forEach(id=>{const g=GL[id];if(!g)return;g.v=VIS[id].concat(g.v||[]);n++;});
+window.__VIS=n;
+})();
+
+
+/* ---------------- ADOC : Construire une offre de produits et de services (fiche ressource 1) ---------------- */
+(function(){
+const K='aooffre';
+const ex=x=>({k:'ex',t:'Exemple de ton cours',x});
+const N=[
+[`Qu'est-ce qu'un produit ?`,/produit.{0,20}bien matériel|qu'est-ce qu'un produit|caractériser un produit/i,
+`C'est quoi ? Un produit est un bien matériel qui répond à un besoin du client. « Matériel » veut dire qu'on peut le toucher et le stocker. Pour s'y retrouver, on classe les produits selon trois critères : 1) la fréquence d'achat (banal ou anomal), 2) la nature économique (marchand ou non marchand), 3) la durée d'utilisation (durable, semi-durable ou non durable).`,
+[[`Bien matériel`,`Un objet que l'on peut toucher, ranger et stocker.`],[`Besoin`,`Ce dont le client a envie ou a besoin.`],[`Critère`,`Un point de comparaison pour classer.`]],
+[{k:'table',h:'Les 3 critères de classement',head:['Critère','Les choix'],rows:[['Fréquence d\'achat','Banal ou anomal'],['Nature économique','Marchand ou non marchand'],['Durée d\'utilisation','Durable, semi-durable, non durable']]},ex(`Une baguette est un produit : on peut la toucher, et elle répond au besoin de manger.`)]],
+[`Fréquence d'achat : produit banal ou anomal`,/banal|anomal/i,
+`C'est quoi ? On classe un produit selon la fréquence à laquelle on l'achète. Un produit banal est acheté souvent, sans trop réfléchir : achat courant. Un produit anomal est acheté rarement : on compare, on réfléchit, et il est souvent coûteux.`,
+[[`Banal`,`Acheté souvent, sans beaucoup réfléchir.`],[`Anomal`,`Acheté rarement, après comparaison, souvent cher.`],[`Comparer`,`Regarder plusieurs produits ou prix avant de choisir.`]],
+[{k:'cmp',t:'Banal ou anomal ?',cols:['Banal','Anomal'],rows:[['Achat courant, peu réfléchi','Achat rare, comparé, souvent coûteux'],['Exemple : une baguette','Exemple : un lave-linge'],['Je ne compare presque pas','Je compare les prix et les avis']]},ex(`Banal : une baguette. Anomal : un lave-linge.`)]],
+[`Nature économique : produit marchand ou non marchand`,/marchand|non marchand/i,
+`C'est quoi ? On regarde si le produit est vendu pour gagner de l'argent. Un produit marchand est vendu plus cher que ce qu'il coûte : l'entreprise fait un bénéfice. Un produit non marchand est gratuit, ou vendu à perte, et c'est la collectivité (l'État, la commune) qui paie le reste.`,
+[[`Marchand`,`Vendu au-dessus de son coût, pour faire du bénéfice.`],[`Non marchand`,`Gratuit ou vendu à perte, financé par la collectivité.`],[`Collectivité`,`L'État, la région ou la commune, qui utilisent l'argent des impôts.`],[`À perte`,`Moins cher que ce que ça coûte à produire.`]],
+[{k:'cmp',t:'Marchand ou non marchand ?',cols:['Marchand','Non marchand'],rows:[['Vendu au-dessus de son coût','Gratuit ou vendu à perte'],['Il rapporte du bénéfice','Il est financé par la collectivité'],['Exemple : un forfait mobile','Exemple : un prêt en médiathèque']]},ex(`Marchand : un forfait mobile. Non marchand : un prêt en médiathèque.`)]],
+[`Durée d'utilisation : durable, semi-durable, non durable`,/durable|consomptible/i,
+`C'est quoi ? On classe un produit selon le temps qu'on l'utilise. Un produit durable dure longtemps (plusieurs années). Un produit semi-durable s'use petit à petit (quelques mois ou années). Un produit non durable se consomme vite : on l'utilise une fois ou très peu de temps. On dit aussi « consomptible ».`,
+[[`Durable`,`Dure longtemps.`],[`Semi-durable`,`S'use avec le temps, durée moyenne.`],[`Non durable (consomptible)`,`Se consomme vite, parfois dès la première utilisation.`]],
+[{k:'flow',h:'Du plus long au plus court',items:[['Durable','Un canapé'],['Semi-durable','Un jean'],['Non durable','Un paquet de café']]},ex(`Un canapé est durable. Un jean est semi-durable. Un paquet de café est non durable.`)]],
+[`Qu'est-ce qu'un service ?`,/service|prestation|intangible|périssable|coproduit/i,
+`C'est quoi ? Un service est une prestation : on achète une action, pas un objet. Il se reconnaît à trois traits. 1) Il est intangible : on ne peut ni le toucher ni le stocker. 2) Il est périssable : il est produit et consommé au même moment, on ne peut pas le garder pour plus tard. 3) Il est coproduit : le professionnel et le client le réalisent ensemble.`,
+[[`Prestation`,`Un travail fait pour le client.`],[`Intangible`,`Qu'on ne peut pas toucher.`],[`Périssable`,`Qui disparaît quand il est terminé, qu'on ne peut pas stocker.`],[`Coproduit`,`Fait ensemble par le professionnel et le client.`]],
+[{k:'tiles',h:'Les 3 traits d\'un service',items:[['1','Intangible','On ne peut ni le toucher ni le stocker'],['2','Périssable','Produit et consommé au même moment'],['3','Coproduit','Par un personnel en contact et par le client']]},ex(`Une séance chez le kiné. Elle n'existe qu'à l'instant où elle a lieu, et seulement si le patient participe.`)]],
+[`Produit ou service : comment les distinguer ?`,/produit ou service|distingue/i,
+`C'est quoi ? Pour savoir si c'est un produit ou un service, je pose trois questions. Est-ce que je peux le toucher et le ranger chez moi ? Si oui, c'est un produit. Est-ce qu'il est fait au moment où je l'achète, avec ma participation, et qu'il disparaît ensuite ? Si oui, c'est un service. Beaucoup d'entreprises vendent les deux ensemble.`,
+[[`Offre`,`Tout ce que l'entreprise propose : produits et services.`]],
+[{k:'cmp',t:'Produit ou service ?',cols:['Produit','Service'],rows:[['Bien matériel, on peut le toucher','Prestation, on ne peut pas le toucher'],['On peut le stocker','Il est périssable : on ne le stocke pas'],['Fabriqué avant la vente','Produit en même temps que consommé']]},ex(`Un magasin de bricolage vend une perceuse (produit) et propose la pose d'une cuisine (service).`)]],
+[`Le cycle de vie d'un produit : la phase de lancement`,/cycle de vie|lancement/i,
+`C'est quoi ? Un produit a une vie, comme une personne : il naît, grandit, vit longtemps, puis vieillit. On appelle cela le cycle de vie. Il faut savoir dans quelle phase est un produit pour choisir quoi faire. Phase 1, le lancement : le produit vient d'arriver, les ventes sont faibles. L'entreprise doit le faire connaître et le faire essayer.`,
+[[`Cycle de vie`,`Les grandes étapes de la vie d'un produit sur le marché.`],[`Lancement`,`Le moment où le produit arrive sur le marché.`],[`Phase`,`Une étape.`]],
+[{k:'table',h:'Phase de lancement (ton cours)',head:['Phase','Ce qui se passe','Ce que fait l\'entreprise'],rows:[['1. Lancement','Le produit arrive, les ventes sont faibles','Le faire connaître et essayer']]},ex(`Une nouvelle boisson arrive en rayon. Peu de clients la connaissent. Le magasin organise une dégustation pour la faire essayer.`)]]
+];
+const C=[
+[`Produit`,`Un bien matériel qui répond à un besoin du client. On le classe selon 3 critères : fréquence d'achat, nature économique, durée d'utilisation.`],
+[`Produit banal`,`Achat courant, peu réfléchi. Exemple : une baguette.`],
+[`Produit anomal`,`Achat rare, comparé, souvent coûteux. Exemple : un lave-linge.`],
+[`Produit marchand`,`Vendu au-dessus de son coût. Exemple : un forfait mobile.`],
+[`Produit non marchand`,`Gratuit ou vendu à perte, financé par la collectivité. Exemple : un prêt en médiathèque.`],
+[`Produit durable`,`Dure longtemps. Exemple : un canapé.`],
+[`Produit semi-durable`,`S'use avec le temps. Exemple : un jean.`],
+[`Produit non durable (consomptible)`,`Se consomme vite. Exemple : un paquet de café.`],
+[`Service`,`Une prestation, pas un objet. Il est intangible, périssable et coproduit.`],
+[`Service intangible`,`On ne peut ni le toucher ni le stocker.`],
+[`Service périssable`,`Produit et consommé au même moment. On ne peut pas le garder pour plus tard.`],
+[`Service coproduit`,`Réalisé ensemble par un personnel en contact et par le client. Exemple : une séance chez le kiné.`],
+[`Phase de lancement`,`Le produit arrive, les ventes sont faibles. L'entreprise doit le faire connaître et essayer.`]
+];
+const Qs=[
+[`Un produit est...`,`Un bien matériel qui répond à un besoin`,[`Une prestation qu'on ne peut pas toucher`,`Un service gratuit`,`Une promotion`],`Un produit est matériel : on peut le toucher.`],
+[`Une baguette est un produit...`,`Banal`,[`Anomal`,`Non marchand`,`Durable`],`C'est un achat courant, peu réfléchi.`],
+[`Un lave-linge est un produit...`,`Anomal`,[`Banal`,`Non durable`,`Non marchand`],`Achat rare, comparé, coûteux.`],
+[`Un prêt en médiathèque est...`,`Non marchand`,[`Marchand`,`Banal à coup sûr`,`Un service payant`],`Il est gratuit et financé par la collectivité.`],
+[`Un forfait mobile est un produit...`,`Marchand`,[`Non marchand`,`Non durable`,`Gratuit`],`Il est vendu au-dessus de son coût.`],
+[`Un paquet de café est un produit...`,`Non durable`,[`Durable`,`Semi-durable`,`Anomal`],`Il se consomme vite.`],
+[`Un jean est un produit...`,`Semi-durable`,[`Durable`,`Non durable`,`Non marchand`],`Il s'use petit à petit.`],
+[`Qu'est-ce qu'un service intangible ?`,`On ne peut ni le toucher ni le stocker`,[`Il est gratuit`,`Il est toujours cher`,`Il dure longtemps`],`Intangible = qu'on ne touche pas.`],
+[`Pourquoi un service est-il périssable ?`,`Il est produit et consommé au même moment`,[`Il se périme dans le frigo`,`Il est gratuit`,`Il est stocké en entrepôt`],`On ne peut pas le garder pour plus tard.`],
+[`Pourquoi dit-on qu'un service est coproduit ?`,`Le professionnel et le client le réalisent ensemble`,[`Deux entreprises le fabriquent`,`Il est livré par un transporteur`,`Il est vendu en promotion`],`Sans la participation du client, la séance n'a pas lieu.`],
+[`Dans quelle phase les ventes sont-elles faibles ?`,`Le lancement`,[`La maturité`,`Le déclin`,`La croissance forte`],`Le produit vient d'arriver : on le fait connaître et essayer.`],
+[`Une séance chez le kiné est...`,`Un service`,[`Un produit durable`,`Un produit banal`,`Un produit marchand`],`C'est une prestation intangible, périssable et coproduite.`]
+];
+const W=[
+[`Classer des produits`,`Voici des produits : une baguette, un lave-linge, un canapé, un jean, un paquet de café, un forfait mobile, un prêt de livre en médiathèque.`,[
+[`Classe la baguette et le lave-linge : banal ou anomal ? Explique.`,`La baguette est banale : achat courant, peu réfléchi. Le lave-linge est anomal : achat rare, on compare, c'est souvent coûteux.`,[`Baguette : banal`,`Lave-linge : anomal`,`J'ai expliqué avec la fréquence ou le prix`]],
+[`Classe le canapé, le jean et le paquet de café : durable, semi-durable ou non durable ?`,`Canapé : durable. Jean : semi-durable. Paquet de café : non durable (consomptible).`,[`Canapé : durable`,`Jean : semi-durable`,`Café : non durable`]],
+[`Le forfait mobile et le prêt en médiathèque sont-ils marchands ?`,`Le forfait mobile est marchand : il est vendu au-dessus de son coût. Le prêt en médiathèque est non marchand : il est gratuit et financé par la collectivité.`,[`Forfait : marchand`,`Prêt : non marchand`,`J'ai expliqué le prix ou le financement`]]]],
+[`Produit ou service ?`,`Une coupe de cheveux, un yaourt, un cours de yoga, un téléphone.`,[
+[`Pour chaque élément, écris produit ou service.`,`Coupe de cheveux : service. Yaourt : produit. Cours de yoga : service. Téléphone : produit.`,[`J'ai trouvé 2 services`,`J'ai trouvé 2 produits`]],
+[`Montre que la coupe de cheveux est un service avec les 3 traits.`,`Intangible : on ne peut pas la toucher ni la stocker. Périssable : elle est faite et consommée au même moment. Coproduite : le coiffeur travaille avec le client, qui doit être là.`,[`J'ai cité intangible`,`J'ai cité périssable`,`J'ai cité coproduit`]]]],
+[`Situer un produit dans son cycle de vie`,`Une nouvelle boisson aux fruits vient d'arriver en rayon. Peu de clients la connaissent et les ventes sont faibles.`,[
+[`Dans quelle phase du cycle de vie est-elle ?`,`Elle est en phase de lancement : le produit vient d'arriver et les ventes sont faibles.`,[`J'ai écrit lancement`,`J'ai donné la raison (ventes faibles)`]],
+[`Que doit faire le magasin ?`,`Le faire connaître et essayer : dégustation, affichage en tête de gondole, petite promotion pour tester.`,[`J'ai proposé de la faire connaître`,`J'ai proposé de la faire essayer`]]]]
+];
+const nm=new Set(FC.filter(x=>x.cat===K).map(x=>String(x.f).toLowerCase()));
+let a=0,b=0,c=0,d=0;
+N.forEach((n,i)=>{const g={c:K,id:'aop-'+i,t:n[0],rx:n[1],p:n[2],l:n[3],v:n[4]};GLOSS.push(g);GL[g.id]=g;a++;});
+C.forEach(x=>{if(!nm.has(x[0].toLowerCase())){FC.push(F(K,x[0],x[1]));b++;}});
+Qs.forEach(x=>{QS.push(Q(K,x[0],x[1],x[2],x[3]));c++;});
+W.forEach(w=>{WEX.push({cat:K,t:w[0],ctx:w[1],qs:w[2].map(q=>({q:q[0],model:q[1],crit:q[2]}))});d++;});
+window.__AOP=[a,b,c,d];
+})();
+
+
+/* ADOC : marque, emballage, qualité */
+(function(){
+const K='aooffre';
+const ex=x=>({k:'ex',t:'Exemple',x});
+const N=[
+[`La marque`,/marque|marque nationale|marque de distributeur|premier prix/i,
+`C'est quoi ? Une marque est un nom, un logo ou un signe qui permet de reconnaître un produit et de le distinguer des autres. Elle donne confiance au client. Il y a 3 grands types : la marque nationale (créée par le fabricant, connue partout), la marque de distributeur (MDD, créée par l'enseigne, souvent moins chère) et le premier prix (le moins cher, emballage simple).`,
+[[`Marque`,`Un nom ou un logo qui identifie un produit.`],[`Marque nationale`,`Celle du fabricant, connue de tous.`],[`MDD`,`Marque De Distributeur : celle du magasin ou de l'enseigne.`],[`Premier prix`,`Le produit le moins cher du rayon.`]],
+[{k:'table',h:'Les 3 types de marques',head:['Type','Qui la crée','Prix'],rows:[['Marque nationale','Le fabricant','Plus élevé'],['MDD','L\'enseigne','Moyen'],['Premier prix','L\'enseigne ou un fabricant','Le plus bas']]},ex(`Nutella est une marque nationale. « Marque Repère » est une MDD.`)]],
+[`Le rôle de l'emballage`,/emballage|conditionnement|packaging/i,
+`C'est quoi ? L'emballage enveloppe le produit. Il a 3 rôles. 1) Protéger : éviter les chocs, garder le produit frais. 2) Informer : nom, composition, date limite (DLC), prix. 3) Attirer : couleurs, forme, image, pour donner envie d'acheter. On dit que c'est un « vendeur silencieux ».`,
+[[`Emballage`,`Ce qui entoure et protège le produit.`],[`DLC`,`Date Limite de Consommation.`],[`Vendeur silencieux`,`L'emballage vend sans parler.`]],
+[{k:'tiles',h:'Les 3 rôles de l\'emballage',items:[['1','Protéger','Contre les chocs et le temps'],['2','Informer','Nom, composition, DLC, prix'],['3','Attirer','Couleurs, forme, image']]},ex(`Un yaourt en pot fermé : le couvercle protège, l'étiquette informe, les couleurs attirent.`)]],
+[`La qualité d'un produit`,/qualité|label rouge|aop|igp|agriculture biologique|norme/i,
+`C'est quoi ? La qualité, c'est le niveau de satisfaction du client : le produit est bon, sûr, et fait ce qu'il promet. Pour la prouver, on utilise des signes officiels de qualité. Label Rouge : qualité supérieure. AOP et IGP : lien avec un lieu précis. AB : agriculture biologique. Ils rassurent le client, et il accepte souvent un prix plus élevé.`,
+[[`Qualité`,`Un produit bon, sûr, qui répond à ce qu'on attend.`],[`Label Rouge`,`Qualité supérieure à un produit standard.`],[`AOP`,`Appellation d'Origine Protégée : tout est fait dans une zone précise.`],[`IGP`,`Indication Géographique Protégée : un lien avec un lieu.`],[`AB`,`Agriculture Biologique, sans produits chimiques de synthèse.`]],
+[{k:'table',h:'Les signes de qualité',head:['Signe','Ce que ça garantit'],rows:[['Label Rouge','Qualité supérieure'],['AOP / IGP','Origine d\'un lieu précis'],['AB','Agriculture biologique']]},ex(`Le fromage Roquefort est AOP : il est fabriqué dans une zone précise, avec des règles précises.`)]]
+];
+const C=[
+[`Marque`,`Un nom ou un logo qui identifie un produit et donne confiance.`],
+[`Marque nationale`,`Créée par le fabricant, connue partout. Exemple : Nutella.`],
+[`MDD (marque de distributeur)`,`Créée par l'enseigne, souvent moins chère que la marque nationale.`],
+[`Premier prix`,`Le produit le moins cher du rayon, emballage simple.`],
+[`Emballage : ses 3 rôles`,`Protéger, informer, attirer.`],
+[`Emballage : vendeur silencieux`,`L'emballage attire et informe le client sans vendeur.`],
+[`Qualité d'un produit`,`Le produit est bon, sûr et répond à ce que le client attend.`],
+[`Label Rouge`,`Signe de qualité supérieure.`],
+[`AOP`,`Appellation d'Origine Protégée : produit fait dans une zone précise. Exemple : Roquefort.`],
+[`IGP`,`Indication Géographique Protégée : lien avec un lieu précis.`],
+[`AB`,`Agriculture Biologique.`]
+];
+const Qs=[
+[`Une marque de distributeur (MDD) est créée par...`,`L'enseigne`,[`Le fabricant`,`L'État`,`Le client`],`MDD = Marque De Distributeur.`],
+[`Nutella est une marque...`,`Nationale`,[`De distributeur`,`Premier prix`,`Non marchande`],`Elle est créée par le fabricant et connue partout.`],
+[`Le produit le moins cher du rayon est le...`,`Premier prix`,[`Label Rouge`,`Produit anomal`,`Produit durable`],`Premier prix : emballage simple, prix très bas.`],
+[`Quels sont les 3 rôles de l'emballage ?`,`Protéger, informer, attirer`,[`Stocker, livrer, payer`,`Vendre, réparer, rembourser`,`Peser, ranger, jeter`],`Protéger le produit, informer le client, attirer son regard.`],
+[`Pourquoi dit-on que l'emballage est un « vendeur silencieux » ?`,`Il attire et informe sans parler`,[`Il est gratuit`,`Il remplace la caisse`,`Il est toujours blanc`],`Le client choisit souvent grâce à l'emballage.`],
+[`Que veut dire AOP ?`,`Appellation d'Origine Protégée`,[`Aliment Offert au Public`,`Achat Obligatoire du Produit`,`Appellation d'Origine Publique`],`Le produit est fait dans une zone précise.`],
+[`Quel signe garantit une qualité supérieure ?`,`Le Label Rouge`,[`Le premier prix`,`La MDD`,`Le code-barres`],`Label Rouge = qualité supérieure.`],
+[`Quel signe correspond à l'agriculture biologique ?`,`AB`,[`AOP`,`IGP`,`DLC`],`AB = Agriculture Biologique.`]
+];
+const W=[
+[`Marque, emballage, qualité`,`Un magasin vend un yaourt de marque nationale, le même en MDD, et un yaourt premier prix. Il vend aussi un fromage AOP.`,[
+[`Classe les 3 yaourts du plus cher au moins cher.`,`En général : marque nationale, puis MDD, puis premier prix.`,[`Marque nationale en premier`,`MDD au milieu`,`Premier prix en dernier`]],
+[`Cite les 3 rôles de l'emballage et un exemple pour chacun.`,`Protéger : le pot fermé. Informer : l'étiquette avec la DLC. Attirer : les couleurs et l'image.`,[`Protéger`,`Informer`,`Attirer`,`J'ai donné des exemples`]],
+[`Pourquoi le fromage AOP peut-il être plus cher ?`,`L'AOP prouve une origine et des règles de fabrication précises. Cela rassure le client sur la qualité, donc il accepte de payer plus.`,[`J'ai parlé d'origine ou de règles`,`J'ai parlé de confiance du client`]]]]
+];
+let n0=GLOSS.filter(g=>g.c===K&&/^aop-/.test(g.id)).length;
+const nm=new Set(FC.filter(x=>x.cat===K).map(x=>String(x.f).toLowerCase()));
+N.forEach((n,i)=>{const g={c:K,id:'aop-'+(n0+i),t:n[0],rx:n[1],p:n[2],l:n[3],v:n[4]};GLOSS.push(g);GL[g.id]=g;});
+C.forEach(x=>{if(!nm.has(x[0].toLowerCase()))FC.push(F(K,x[0],x[1]));});
+Qs.forEach(x=>QS.push(Q(K,x[0],x[1],x[2],x[3])));
+W.forEach(w=>WEX.push({cat:K,t:w[0],ctx:w[1],qs:w[2].map(q=>({q:q[0],model:q[1],crit:q[2]}))}));
+})();
+
+
+/* ADOC : les différentes marques */
+(function(){
+const K='aooffre';
+const ex=x=>({k:'ex',t:'Exemple',x});
+const N=[
+[`Les différentes marques : fabricant, distributeur, premier prix`,/marque de fabricant|marque de distributeur|marque propre|marque enseigne|mdd|premier prix/i,
+`C'est quoi ? Selon QUI crée la marque, on distingue 3 familles. 1) La marque de fabricant (ou marque nationale) : créée par celui qui fabrique. Elle est connue, souvent chère, et le fabricant dépense beaucoup en publicité. 2) La marque de distributeur (MDD) : créée par le magasin ou l'enseigne. Elle est moins chère, et l'enseigne la met dans ses rayons pour fidéliser le client. 3) Le premier prix : le produit le moins cher, avec un emballage très simple.`,
+[[`Fabricant`,`L'entreprise qui produit.`],[`Distributeur`,`L'entreprise qui vend au client final (le magasin).`],[`Fidéliser`,`Faire revenir le client.`],[`Publicité`,`Ce qu'on fait pour faire connaître un produit.`]],
+[{k:'table',h:'Les 3 familles de marques',head:['Famille','Qui la crée','Prix','Exemple'],rows:[['Marque de fabricant','Le fabricant','Élevé','Coca-Cola'],['MDD','L\'enseigne','Moyen','Marque Repère'],['Premier prix','L\'enseigne ou un fabricant','Très bas','Produit d\'entrée de gamme']]},ex(`Dans le rayon des biscuits : LU (fabricant), la marque de l'enseigne (MDD), un paquet blanc très simple (premier prix).`)]],
+[`Marque produit, marque gamme, marque ombrelle`,/marque ombrelle|marque gamme|marque produit/i,
+`C'est quoi ? On peut aussi classer les marques selon ce qu'elles couvrent. La marque produit : un nom pour un seul produit. La marque gamme : un même nom pour toute une gamme de produits proches. La marque ombrelle : un même nom pour des produits très différents, comme un parapluie qui couvre tout.`,
+[[`Gamme`,`Une famille de produits proches.`],[`Ombrelle`,`Un grand nom qui couvre plusieurs produits différents.`]],
+[{k:'cmp',t:'Marque produit ou ombrelle ?',cols:['Marque produit','Marque ombrelle'],rows:[['Un nom pour un seul produit','Un nom pour des produits différents'],['Si un produit rate, les autres ne sont pas touchés','Si un produit rate, toute la marque peut souffrir'],['Exemple : Nutella','Exemple : Yamaha (motos et pianos)']]},ex(`Yamaha vend des motos et des pianos sous le même nom : c'est une marque ombrelle.`)]],
+[`Pourquoi une enseigne crée sa MDD ?`,/pourquoi.{0,20}mdd|intérêt.{0,20}mdd/i,
+`C'est quoi ? L'enseigne gagne souvent plus avec sa MDD. Elle n'a pas de gros frais de publicité. Elle peut fixer son prix et sa marge. Elle fidélise le client, qui ne trouve cette marque que chez elle. Elle a aussi plus de pouvoir face aux grandes marques, qu'elle peut mettre en concurrence. Le client, lui, paie moins cher.`,
+[[`Marge`,`Ce que le magasin gagne : prix de vente moins prix d'achat.`],[`Concurrence`,`Quand plusieurs marques se disputent les mêmes clients.`]],
+[{k:'points',h:'Les avantages de la MDD pour l\'enseigne',items:['Moins de frais de publicité','Marge souvent plus forte','Client fidèle : la MDD n\'existe que chez elle','Plus de force face aux grandes marques']},ex(`Une enseigne vend son café à 2 € contre 3 € pour la marque nationale, et garde une meilleure marge.`)]]
+];
+const C=[
+[`Marque de fabricant`,`Créée par celui qui fabrique. Connue, souvent chère. Exemple : Coca-Cola.`],
+[`Marque produit`,`Un nom pour un seul produit. Exemple : Nutella.`],
+[`Marque gamme`,`Un même nom pour toute une gamme de produits proches.`],
+[`Marque ombrelle`,`Un même nom pour des produits très différents. Exemple : Yamaha.`],
+[`Intérêt de la MDD pour l'enseigne`,`Moins de publicité, meilleure marge, client fidèle, plus de force face aux grandes marques.`]
+];
+const Qs=[
+[`Une marque de fabricant est créée par...`,`Celui qui fabrique le produit`,[`Le magasin`,`Le client`,`L'État`],`C'est la marque nationale, comme Coca-Cola.`],
+[`Quelle marque est souvent la plus chère ?`,`La marque de fabricant`,[`Le premier prix`,`La MDD`,`Aucune, le prix est identique`],`Elle paie beaucoup de publicité et elle est connue.`],
+[`Une marque ombrelle, c'est...`,`Un même nom pour des produits très différents`,[`Un nom pour un seul produit`,`Une marque gratuite`,`Une marque de magasin`],`Comme un parapluie qui couvre tout. Exemple : Yamaha.`],
+[`Une marque produit, c'est...`,`Un nom pour un seul produit`,[`Un nom pour tous les produits d'un magasin`,`Un logo sans nom`,`Une marque premier prix`],`Exemple : Nutella.`],
+[`Quel est un intérêt de la MDD pour l'enseigne ?`,`Une meilleure marge et un client fidèle`,[`Plus de publicité à payer`,`Un prix toujours plus haut`,`Aucun intérêt`],`Elle n'a pas besoin de gros frais de publicité.`],
+[`Où trouve-t-on une MDD ?`,`Uniquement dans les magasins de l'enseigne`,[`Partout`,`Seulement sur internet`,`Chez le fabricant`],`C'est ce qui fidélise le client.`]
+];
+const W=[
+[`Les différentes marques`,`Dans un supermarché, tu vois : des céréales Kellogg's, des céréales de la marque de l'enseigne, et un paquet blanc simple.`,[
+[`Pour chaque produit, dis de quel type de marque il s'agit.`,`Kellogg's : marque de fabricant (nationale). Marque de l'enseigne : MDD. Paquet blanc simple : premier prix.`,[`Kellogg's : fabricant`,`Enseigne : MDD`,`Paquet blanc : premier prix`]],
+[`Donne 2 raisons pour lesquelles l'enseigne propose sa MDD.`,`Elle gagne souvent plus de marge et fidélise le client, car la MDD n'est vendue que chez elle. Elle paie aussi moins de publicité.`,[`J'ai cité la marge ou le prix`,`J'ai cité la fidélisation`]],
+[`Yamaha vend des motos et des pianos. De quel type de marque s'agit-il ?`,`C'est une marque ombrelle : un même nom pour des produits très différents.`,[`J'ai écrit marque ombrelle`,`J'ai expliqué avec les produits différents`]]]]
+];
+let n0=GLOSS.filter(g=>g.c===K&&/^aop-/.test(g.id)).length;
+const nm=new Set(FC.filter(x=>x.cat===K).map(x=>String(x.f).toLowerCase()));
+N.forEach((n,i)=>{const g={c:K,id:'aop-'+(n0+i),t:n[0],rx:n[1],p:n[2],l:n[3],v:n[4]};GLOSS.push(g);GL[g.id]=g;});
+C.forEach(x=>{if(!nm.has(x[0].toLowerCase()))FC.push(F(K,x[0],x[1]));});
+Qs.forEach(x=>QS.push(Q(K,x[0],x[1],x[2],x[3])));
+W.forEach(w=>WEX.push({cat:K,t:w[0],ctx:w[1],qs:w[2].map(q=>({q:q[0],model:q[1],crit:q[2]}))}));
+})();
+
+
+/* ADOC : marque caution */
+(function(){
+const K='aooffre';
+const ex=x=>({k:'ex',t:'Exemple',x});
+const N=[
+[`La marque caution`,/marque caution|caution/i,
+`C'est quoi ? La marque caution est une grande marque connue qui apporte sa garantie à une autre marque. Le client voit les deux noms sur le produit. Le nom connu rassure : « si c'est Danone qui est derrière, je peux faire confiance ». On l'utilise surtout pour lancer un nouveau produit, car le client ne le connaît pas encore.`,
+[[`Caution`,`Quelqu'un qui garantit, qui promet que c'est bien.`],[`Garantie`,`Une promesse de qualité.`],[`Lancer un produit`,`Le faire arriver sur le marché.`],[`Confiance`,`Le client pense que c'est sûr et bon.`]],
+[{k:'flow',h:'Comment ça marche',items:[['Marque produit','Le nouveau nom, peu connu','1'],['+ Marque caution','Le grand nom connu, qui rassure','2'],['= Client rassuré','Il essaie plus facilement','3']]},{k:'table',h:'Exemples de marques cautions',head:['Marque caution','Marque produit'],rows:[['Danone','Danette'],['Nestlé','Kit Kat'],['Carrefour','Carrefour Bio']]},ex(`Sur un pot de Danette, on lit aussi « Danone ». Danone est la marque caution : elle rassure le client sur la qualité.`)]]
+];
+const C=[
+[`Marque caution`,`Une grande marque connue qui garantit une autre marque. Exemple : Danone sur Danette.`],
+[`Intérêt de la marque caution`,`Rassurer le client et faciliter le lancement d'un nouveau produit.`]
+];
+const Qs=[
+[`Une marque caution est...`,`Une grande marque qui garantit une autre marque`,[`Une marque gratuite`,`Une marque premier prix`,`Une marque sans nom`],`Elle apporte sa confiance à la marque produit.`],
+[`Sur un pot de Danette, on lit « Danone ». Danone est la marque...`,`Caution`,[`Ombrelle`,`Premier prix`,`De distributeur`],`Danone garantit la qualité de Danette.`],
+[`À quoi sert surtout une marque caution ?`,`Rassurer le client sur un nouveau produit`,[`Baisser le prix`,`Supprimer l'emballage`,`Vendre uniquement en ligne`],`Le client connaît déjà la grande marque, donc il a confiance.`],
+[`Quand utilise-t-on souvent une marque caution ?`,`Au lancement d'un nouveau produit`,[`Quand le produit est en déclin`,`Quand il est gratuit`,`Jamais`],`Un produit nouveau est peu connu, il faut le rassurer.`]
+];
+const W=[
+[`La marque caution`,`Une entreprise connue lance un nouveau dessert. Sur le pot, on lit le nom du dessert en gros et le nom de l'entreprise en petit.`,[
+[`Quelle est la marque caution ? Quelle est la marque produit ?`,`La marque caution est le nom de l'entreprise connue, en petit. La marque produit est le nom du nouveau dessert, en gros.`,[`Caution : l'entreprise connue`,`Produit : le nom du dessert`]],
+[`Pourquoi l'entreprise garde-t-elle son nom sur le pot ?`,`Pour rassurer le client. Il connaît déjà l'entreprise, donc il fait confiance au nouveau dessert et l'essaie plus facilement.`,[`J'ai parlé de confiance`,`J'ai parlé du lancement ou de l'essai`]]]]
+];
+let n0=GLOSS.filter(g=>g.c===K&&/^aop-/.test(g.id)).length;
+const nm=new Set(FC.filter(x=>x.cat===K).map(x=>String(x.f).toLowerCase()));
+N.forEach((n,i)=>{const g={c:K,id:'aop-'+(n0+i),t:n[0],rx:n[1],p:n[2],l:n[3],v:n[4]};GLOSS.push(g);GL[g.id]=g;});
+C.forEach(x=>{if(!nm.has(x[0].toLowerCase()))FC.push(F(K,x[0],x[1]));});
+Qs.forEach(x=>QS.push(Q(K,x[0],x[1],x[2],x[3])));
+W.forEach(w=>WEX.push({cat:K,t:w[0],ctx:w[1],qs:w[2].map(q=>({q:q[0],model:q[1],crit:q[2]}))}));
+})();
+
+
+/* ADOC : marque unique, ombrelle, gamme, distributeur (détail) */
+(function(){
+const K='aooffre';
+const ex=x=>({k:'ex',t:'Exemple',x});
+const N=[
+[`Marque unique : un seul nom pour tout`,/marque unique|monomarque|marque entreprise/i,
+`C'est quoi ? La marque unique, c'est quand une entreprise met le MÊME nom sur tous ses produits. Le client connaît un seul nom. Avantage : on fait la publicité d'un seul nom, et un nouveau produit profite de la notoriété (le fait d'être connu) du nom. Limite : si un produit déçoit, le nom de l'entreprise entière est abîmé.`,
+[[`Notoriété`,`Le fait que le nom soit connu du public.`],[`Image`,`Ce que le client pense de la marque.`]],
+[{k:'cmp',t:'Marque unique : pour et contre',cols:['Avantages','Limites'],rows:[['Un seul nom à faire connaître','Un produit raté abîme toute la marque'],['Le nouveau produit profite de la notoriété','Peu adapté à des produits très différents'],['Publicité moins chère','Le client confond les produits']]},ex(`Samsung vend des téléphones, des téléviseurs et des lave-linge sous un seul nom.`)]],
+[`Marque ombrelle : un grand nom au-dessus de produits différents`,/marque ombrelle|ombrelle/i,
+`C'est quoi ? La marque ombrelle est un nom qui couvre des produits très différents, comme un parapluie couvre plusieurs personnes. Chaque produit peut en plus garder son propre nom ou sa propre gamme. Avantage : le nom connu aide à lancer chaque produit. Limite : si le nom devient mauvais, tout est touché.`,
+[[`Ombrelle`,`Un parapluie : il couvre plusieurs personnes.`],[`Produits différents`,`Qui ne se ressemblent pas du tout.`]],
+[{k:'cmp',t:'Marque ombrelle : pour et contre',cols:['Avantages','Limites'],rows:[['Un nom connu aide chaque lancement','Si le nom est mauvais, tout est touché'],['On peut vendre dans plusieurs univers','Le client peut être perdu'],['Moins de publicité à payer','Image difficile à garder claire']]},ex(`Yamaha vend des motos, des pianos et des enceintes sous le même nom.`)]],
+[`Marque gamme : un nom pour une famille de produits proches`,/marque gamme|marque de gamme/i,
+`C'est quoi ? La marque gamme, c'est un même nom pour des produits qui se ressemblent et répondent au même besoin. Avantage : le client comprend vite la famille. Limite : si on ajoute un produit trop différent, le client est perdu. Si un produit rate, c'est la gamme qui souffre, mais pas toute l'entreprise.`,
+[[`Gamme`,`Une famille de produits proches.`],[`Même besoin`,`Ils servent à la même chose.`]],
+[{k:'cmp',t:'Marque gamme : pour et contre',cols:['Avantages','Limites'],rows:[['Le client comprend vite la famille','Impossible de mettre un produit très différent'],['Un problème touche la gamme seulement','Plusieurs gammes = plusieurs noms à faire connaître'],['Image claire et simple','Publicité plus chère qu\'une marque unique']]},ex(`« Dove » pour les produits de soin : gel douche, crème, shampoing. Ils servent au même besoin.`)]],
+[`Marque de distributeur (MDD) en détail`,/marque de distributeur détail|distributeur/i,
+`C'est quoi ? La marque de distributeur est créée et vendue par l'enseigne, dans ses magasins. L'enseigne fait fabriquer le produit chez un fabricant, mais le nom est le sien. Avantages : prix plus bas pour le client, meilleure marge pour l'enseigne, client fidèle. Limites : l'enseigne doit garantir la qualité, et l'image peut être moins forte qu'une grande marque.`,
+[[`Enseigne`,`Le nom du magasin (Carrefour, Leclerc, etc.).`],[`Fidéliser`,`Faire revenir le client dans ce magasin.`],[`Sous-traiter`,`Faire fabriquer par une autre entreprise.`]],
+[{k:'cmp',t:'MDD : pour et contre',cols:['Avantages','Limites'],rows:[['Prix plus bas pour le client','L\'enseigne est responsable de la qualité'],['Meilleure marge pour l\'enseigne','Image parfois moins forte'],['Client fidèle à l\'enseigne','Vendue seulement dans ses magasins']]},ex(`Une enseigne vend son café à 2 € face à un café de marque à 3 €. Le client économise, et l'enseigne garde sa clientèle.`)]]
+];
+const C=[
+[`Marque unique`,`Le même nom sur tous les produits de l'entreprise. Exemple : Samsung. Avantage : un seul nom à faire connaître. Limite : un produit raté abîme tout.`],
+[`Avantages et limites de la marque ombrelle`,`Avantage : un nom connu aide chaque lancement. Limite : si le nom est abîmé, tout est touché.`],
+[`Avantages et limites de la marque gamme`,`Avantage : le client comprend la famille. Limite : on ne peut pas ajouter un produit trop différent.`],
+[`Avantages et limites de la MDD`,`Avantage : prix bas et client fidèle. Limite : l'enseigne doit garantir la qualité.`]
+];
+const Qs=[
+[`Dans la marque unique, l'entreprise...`,`Met le même nom sur tous ses produits`,[`Met un nom différent sur chaque produit`,`Utilise seulement une marque de magasin`,`Ne met pas de nom`],`Un seul nom pour toute l'entreprise.`],
+[`Quelle est la limite de la marque unique ?`,`Un produit raté abîme toute la marque`,[`Elle coûte plus cher en publicité`,`Le client ne la connaît jamais`,`Elle est interdite`],`Tous les produits portent le même nom.`],
+[`Samsung (téléphones, téléviseurs, lave-linge) est un exemple de...`,`Marque unique`,[`Premier prix`,`MDD`,`Marque caution`],`Un seul nom pour tous ses produits.`],
+[`Yamaha (motos et pianos) est un exemple de...`,`Marque ombrelle`,[`Marque gamme`,`Premier prix`,`MDD`],`Un même nom pour des produits très différents.`],
+[`Une marque gamme couvre...`,`Des produits proches qui répondent au même besoin`,[`Des produits sans rapport`,`Un seul produit`,`Les produits d'un magasin`],`Exemple : Dove pour les soins du corps.`],
+[`Quelle est la limite d'une marque gamme ?`,`On ne peut pas y mettre un produit trop différent`,[`Elle est toujours gratuite`,`Elle est interdite`,`Elle est réservée aux magasins`],`Le client serait perdu.`],
+[`Quel est un avantage de la MDD pour le client ?`,`Un prix plus bas`,[`Une publicité plus forte`,`Un emballage plus cher`,`Une marque plus connue`],`L'enseigne n'a pas de gros frais de publicité.`],
+[`Qui est responsable de la qualité d'une MDD ?`,`L'enseigne`,[`Le client`,`L'État seul`,`Une marque nationale`],`Le nom du magasin est sur le produit.`]
+];
+const W=[
+[`Choisir la bonne stratégie de marque`,`Quatre entreprises : A vend téléphones, TV et lave-linge sous un seul nom. B vend moto et piano sous un grand nom avec des sous-noms. C vend gel douche, crème et shampoing sous un nom. D est un supermarché qui vend son propre café.`,[
+[`Donne le type de marque de A, B, C et D.`,`A : marque unique. B : marque ombrelle. C : marque gamme. D : marque de distributeur (MDD).`,[`A : unique`,`B : ombrelle`,`C : gamme`,`D : MDD`]],
+[`Pour l'entreprise A, donne un avantage et une limite.`,`Avantage : un seul nom à faire connaître, publicité moins chère. Limite : si un produit est raté, tout le nom est abîmé.`,[`J'ai donné un avantage`,`J'ai donné une limite`]],
+[`Pourquoi le supermarché D vend-il son propre café ?`,`Pour mieux gagner d'argent (meilleure marge), proposer un prix plus bas et fidéliser le client, qui ne trouve ce café que chez lui.`,[`J'ai parlé de marge ou de prix`,`J'ai parlé de fidélité`]]]]
+];
+let n0=GLOSS.filter(g=>g.c===K&&/^aop-/.test(g.id)).length;
+const nm=new Set(FC.filter(x=>x.cat===K).map(x=>String(x.f).toLowerCase()));
+N.forEach((n,i)=>{const g={c:K,id:'aop-'+(n0+i),t:n[0],rx:n[1],p:n[2],l:n[3],v:n[4]};GLOSS.push(g);GL[g.id]=g;});
+C.forEach(x=>{if(!nm.has(x[0].toLowerCase()))FC.push(F(K,x[0],x[1]));});
+Qs.forEach(x=>QS.push(Q(K,x[0],x[1],x[2],x[3])));
+W.forEach(w=>WEX.push({cat:K,t:w[0],ctx:w[1],qs:w[2].map(q=>({q:q[0],model:q[1],crit:q[2]}))}));
+})();
+
+
+/* GO : visuels complémentaires pour les notions sans visuel */
+(function(){
+const ex=x=>({k:'ex',t:'Exemple',x});
+const tbl=(h,head,rows)=>({k:'table',h,head,rows});
+const calc=(t,rows,res)=>({k:'calc',t,rows,res});
+const fm=(t,x)=>({k:'formula',t,x});
+const flow=(h,items)=>({k:'flow',h,items});
+const cmp=(t,cols,rows)=>({k:'cmp',t,cols,rows});
+const pts=(h,items)=>({k:'points',h,items});
+const tiles=(h,items)=>({k:'tiles',h,items});
+const V={
+'gocycle-cycle-d-exploitation':[flow('Le cycle d\'exploitation',[['Achat','Je commande','1'],['Stockage','Je range en réserve','2'],['Vente','Le client achète','3'],['Encaissement','Je reçois l\'argent','4']]),ex(`Un magasin achète 100 yaourts, les stocke, les vend, puis encaisse. Et il recommence : c'est un cycle.`)],
+'godoc-moyens-de-reglement':[tbl('Les moyens de règlement',['Moyen','Quand je reçois l\'argent','Exemple'],[['Espèces','Tout de suite','Au comptoir'],['Carte bancaire','Tout de suite (ou 1 à 2 jours)','En caisse'],['Chèque','Après remise en banque','Client particulier'],['Virement','1 à 2 jours','Entreprise cliente'],['Effet de commerce','À une date prévue','Traite, billet à ordre']]),ex(`Un client paie 50 € par carte : l'argent arrive vite. Une entreprise paie 5 000 € par virement.`)],
+'godoc-delais-de-reglement':[flow('Du délai au paiement',[['Facture','Date de la facture','1'],['Délai','Ex : 30 jours','2'],['Échéance','Date limite pour payer','3']]),ex(`Facture du 5 mars, délai 30 jours : le client doit payer avant le 4 avril.`)],
+'godoc-bon-de-livraison':[flow('Où est le bon de livraison ?',[['Devis','Le prix proposé','1'],['Bon de commande','Le client commande','2'],['Bon de livraison','La marchandise arrive','3'],['Facture','Le vendeur demande à être payé','4']]),pts('À vérifier à la réception',['Le nom et l\'adresse sont bons','Les quantités reçues = les quantités du bon','Le produit est en bon état','Je signe, et j\'écris mes réserves s\'il y a un problème']),ex(`J'ai commandé 20 cartons, j'en reçois 18 : j'écris la réserve sur le bon avant de signer.`)],
+'godoc-lettre-de-change-traite':[cmp('Traite ou billet à ordre ?',['Traite (lettre de change)','Billet à ordre'],[['Établie par le fournisseur (tireur)','Établi par le client (souscripteur)'],['Le client (tiré) doit payer','Le client s\'engage à payer'],['Somme et date précises','Somme et date précises']]),ex(`Le fournisseur écrit une traite de 2 000 € à payer le 30 juin par son client.`)],
+'godoc-bon-de-commande':[flow('La place du bon de commande',[['Devis','Proposition du vendeur','1'],['Bon de commande','Le client dit oui','2'],['Livraison','Bon de livraison','3'],['Facture','Demande de paiement','4']]),pts('Ce qu\'il contient',['Qui commande, qui vend','Produits, quantités, prix','Date et lieu de livraison','Conditions de paiement']),ex(`Le magasin commande 50 packs de lait à 8 € le pack, livraison jeudi.`)],
+'godoc-billet-a-ordre':[cmp('Billet à ordre',['Qui ?','Quoi ?'],[['Établi par le client (souscripteur)','Il promet de payer'],['Le fournisseur est le bénéficiaire','Il sera payé à la date prévue'],['Écrit, avec une date','Somme précise']]),ex(`Le client signe un billet de 1 500 € à payer dans 60 jours.`)],
+'godoc-escompte':[calc('Escompte de 2 % pour paiement rapide',[['Facture HT','10 000 €'],['Escompte 2 %','− 200 €']],['Je paie','9 800 €']),ex(`Le fournisseur propose 2 % si on paie sous 8 jours. Je paie vite, je gagne 200 €.`)],
+'godoc-facture':[pts('Les mentions importantes',['Nom et adresse du vendeur et du client','Numéro et date de la facture','Produits, quantités, prix unitaire HT','Total HT, TVA, total TTC','Conditions de paiement et date limite']),calc('Exemple de calcul',[['Total HT','1 000 €'],['TVA 20 %','+ 200 €']],['Total TTC','1 200 €']),ex(`La facture est la demande de paiement. Elle se conserve 10 ans.`)],
+'godoc-devis':[flow('Le devis dans la vente',[['Demande du client','Je veux un prix','1'],['Devis','Le vendeur propose','2'],['Signature','Le client accepte','3'],['Contrat','Le prix est engagé','4']]),ex(`Devis de 800 € pour une cuisine, valable 30 jours. Si je signe, le vendeur doit tenir ce prix.`)],
+'godoc-avoir':[calc('Un avoir après un retour',[['Facture initiale','1 000 €'],['Produits retournés (avoir)','− 200 €']],['Reste à payer','800 €']),ex(`Le client rend 10 produits abîmés. Le vendeur fait un avoir et le client paie moins.`)],
+'gostock-cout-de-passation-d-une-commande-a':[fm('Coût de passation','Coût total = coût d\'une commande × nombre de commandes'),calc('Exemple',[['Coût d\'une commande','40 €'],['Nombre de commandes par an','12']],['Coût total de passation','480 €']),ex(`Plus je commande souvent, plus ce coût monte. Mais le stock est plus petit.`)],
+'gofin-capacite-d-autofinancement-caf-definition':[fm('CAF simplifiée','CAF = Résultat net + amortissements'),calc('Exemple',[['Résultat net','40 000 €'],['Amortissements','+ 15 000 €']],['CAF','55 000 €']),ex(`La CAF est l'argent que l'entreprise garde en interne pour investir ou rembourser un emprunt.`)],
+'gofin-fonds-de-roulement-fr':[fm('Fonds de roulement','FR = Ressources stables − Emplois stables'),calc('Exemple',[['Ressources stables','200 000 €'],['Emplois stables','− 150 000 €']],['FR','50 000 €']),ex(`Un FR positif est un coussin de sécurité pour payer le quotidien.`)],
+'gofin-tresorerie-nette-tn-financement':[fm('Trésorerie nette','TN = FR − BFR'),calc('Exemple',[['FR','50 000 €'],['BFR','− 30 000 €']],['TN','20 000 €']),ex(`TN positive : l'entreprise a de l'argent disponible. TN négative : elle est à découvert.`)],
+'gofin-bfr-financement-de-l-exploitation':[fm('BFR','BFR = Stocks + Créances clients − Dettes fournisseurs'),calc('Exemple',[['Stocks','40 000 €'],['Créances clients','+ 25 000 €'],['Dettes fournisseurs','− 35 000 €']],['BFR','30 000 €']),ex(`Le BFR est l'argent « bloqué » dans l'activité tant que les clients n'ont pas payé.`)],
+'gocout-marge-sur-couts-variables-mcv':[fm('MCV','MCV = Chiffre d\'affaires − Charges variables'),calc('Exemple',[['Chiffre d\'affaires','100 000 €'],['Charges variables','− 60 000 €']],['MCV (taux : 40 %)','40 000 €']),ex(`La MCV sert à payer les charges fixes. Ce qui reste est le bénéfice.`)],
+'gocout-cout-de-distribution':[flow('Où se place le coût de distribution',[['Coût d\'achat','Achat + frais','1'],['Coût de production','Fabrication','2'],['Coût de distribution','Vente, livraison, pub','3'],['Coût de revient','Total','4']]),ex(`Salaire du vendeur, emballage et livraison au client : ce sont des coûts de distribution.`)],
+'gocout-seuil-de-rentabilite-sr':[fm('Seuil de rentabilité','SR = Charges fixes ÷ Taux de MCV'),calc('Exemple',[['Charges fixes','20 000 €'],['Taux de MCV','40 %']],['Seuil de rentabilité','50 000 €']),ex(`En dessous de 50 000 € de ventes, l'entreprise perd de l'argent. Au-dessus, elle gagne.`)],
+'gocout-cout-de-production':[fm('Coût de production','Coût de production = Coût d\'achat des matières + charges de production'),calc('Exemple',[['Matières','3 000 €'],['Charges de production','+ 2 000 €']],['Coût de production','5 000 €']),ex(`Une boulangerie : farine (matières) + four et ouvrier (charges de production).`)],
+'gocout-charges-variables':[cmp('Variables ou fixes ?',['Charges variables','Charges fixes'],[['Changent avec les ventes','Ne changent pas avec les ventes'],['Matières, transport','Loyer, salaires fixes'],['0 vente = 0 charge','0 vente = charge quand même']]),ex(`Plus je vends de pains, plus j'achète de farine : c'est une charge variable.`)],
+'gocout-cout-de-revient':[calc('Coût de revient',[['Coût d\'achat','6 000 €'],['Coût de production','+ 2 000 €'],['Coût de distribution','+ 1 000 €']],['Coût de revient','9 000 €']),ex(`Je dois vendre au moins 9 000 € pour ne pas perdre d'argent sur ce lot.`)],
+'gocout-charges-fixes':[cmp('Fixes ou variables ?',['Charges fixes','Charges variables'],[['Ne changent pas avec les ventes','Changent avec les ventes'],['Loyer, salaires fixes','Matières, transport'],['À payer même sans vente','Disparaissent si aucune vente']]),ex(`Le loyer du magasin est de 1 500 € par mois, qu'on vende 10 ou 1 000 produits.`)],
+'gocout-cout-d-achat':[fm('Coût d\'achat','Coût d\'achat = Prix d\'achat HT + Frais d\'achat'),calc('Exemple',[['Prix d\'achat HT','800 €'],['Transport','+ 50 €']],['Coût d\'achat','850 €']),ex(`Les frais d'achat : transport, assurance, douane.`)],
+'gobilan-bilan':[cmp('Le bilan en 2 colonnes',['Actif','Passif'],[['Ce que l\'entreprise possède','Ce que l\'entreprise doit'],['Stocks, matériel, argent en banque','Capital, emprunts, dettes'],['Les emplois','Les ressources']]),ex(`Le total de l'actif est toujours égal au total du passif.`)],
+'gorisque-couverture-des-risques':[tbl('Un risque, une protection',['Risque','Protection'],[['Client qui ne paie pas','Assurance-crédit'],['Panne de machine','Contrat de maintenance'],['Vol ou incendie','Assurance'],['Perte probable','Provision']]),ex(`J'assure le magasin contre l'incendie : l'assurance paie si ça arrive.`)],
+'gorisque-risque-commercial':[tbl('Risque commercial',['Cause','Exemple'],[['Impayé','Le client ne paie jamais'],['Litige','Désaccord sur la livraison'],['Baisse de la demande','Les clients achètent moins']]),ex(`Un client fait faillite avant de payer ma facture de 3 000 € : c'est un risque commercial.`)],
+'gorisque-risque-industriel':[tbl('Risque industriel',['Cause','Exemple'],[['Panne machine','Le four s\'arrête'],['Défaut qualité','Lot de produits abîmés'],['Accident','Incendie de l\'atelier']]),ex(`La chaîne de production tombe en panne trois jours : la production est arrêtée.`)],
+'gorisque-risque-financier':[tbl('Risque financier',['Cause','Exemple'],[['Surendettement','Trop d\'emprunts'],['Manque de trésorerie','Pas assez d\'argent pour payer les factures'],['Variation du taux de change','Achat en dollars qui devient plus cher']]),ex(`L'entreprise ne peut plus payer ses fournisseurs à la date prévue : risque financier.`)],
+'gobudget-budget-de-tresorerie':[calc('Budget de trésorerie du mois',[['Encaissements prévus','30 000 €'],['Décaissements prévus','− 25 000 €']],['Solde du mois','+ 5 000 €']),ex(`Si le solde est négatif, il faut prévoir un découvert ou un emprunt.`)],
+'gobudget-budget-des-ventes':[fm('Budget des ventes','Budget des ventes = Quantités prévues × Prix de vente'),calc('Exemple',[['Quantités prévues','2 000'],['Prix de vente','15 €']],['Budget des ventes','30 000 €']),ex(`C'est le premier budget : tous les autres partent des ventes prévues.`)],
+'gobudget-budget-des-achats':[fm('Budget des achats (en quantités)','Achats = Ventes prévues + Stock final − Stock initial'),calc('Exemple',[['Ventes prévues','2 000'],['Stock final voulu','+ 300'],['Stock initial','− 200']],['Je dois acheter','2 100']),ex(`Je veux finir le mois avec 300 produits en stock, donc j'achète un peu plus que mes ventes.`)],
+'gobudget-budget':[flow('L\'ordre des budgets',[['Budget des ventes','Combien je vends','1'],['Budget des achats','Combien j\'achète','2'],['Budget de trésorerie','Mon argent disponible','3']]),ex(`Un budget est une prévision chiffrée. On compare ensuite avec ce qui s'est vraiment passé.`)],
+'goemp-investissement':[cmp('Charge ou investissement ?',['Investissement','Charge courante'],[['Bien durable (plusieurs années)','Dépense consommée vite'],['Ex : camion, caisse enregistreuse','Ex : électricité, achat de marchandises'],['On l\'amortit sur sa durée','On la paie tout de suite']]),ex(`Acheter un camion de livraison de 30 000 € est un investissement : il servira plusieurs années.`)],
+'goemp-amortissement':[fm('Amortissement linéaire','Annuité = Valeur du bien ÷ Durée d\'utilisation'),calc('Exemple',[['Valeur du camion','12 000 €'],['Durée','4 ans']],['Amortissement par an','3 000 €']),ex(`Chaque année, le camion « perd » 3 000 € de valeur dans les comptes.`)],
+'goemp-emprunt':[cmp('Emprunt ou fonds propres ?',['Emprunt (externe)','Fonds propres (interne)'],[['L\'argent vient de la banque','L\'argent vient de l\'entreprise'],['Il faut rembourser avec des intérêts','Pas de remboursement à la banque'],['On garde de la trésorerie','On utilise ses réserves']]),ex(`Je veux acheter une caisse à 10 000 € : je demande un prêt à la banque et je rembourse chaque mois.`)],
+'goinv-taux-de-rentabilite-interne-tri':[fm('Règle de décision','Si TRI > taux exigé, on accepte l\'investissement'),calc('Exemple',[['TRI du projet','8 %'],['Taux exigé','6 %']],['Décision','On accepte']),ex(`Le projet rapporte plus que ce que l'entreprise exige : il est intéressant.`)],
+'goperf-taux-de-fidelisation':[fm('Taux de fidélisation','Taux = Clients conservés ÷ Clients au départ × 100'),calc('Exemple',[['Clients au départ','500'],['Clients encore là','400']],['Taux de fidélisation','80 %']),ex(`Sur 500 clients de l'an dernier, 400 reviennent : 80 % sont fidèles.`)]
+};
+let n=0;
+Object.keys(V).forEach(k=>{const g=GL['go-'+k]||GLOSS.find(x=>x.id==='go-'+k);if(!g)return;const old=g.v||[];const hasEx=old.some(b=>b.k==='ex');g.v=V[k].filter(b=>!(b.k==='ex'&&hasEx)).concat(old);n++;});
+window.__VIS2=n;
+})();
+
+
+(function(){
+const ex=x=>({k:'ex',t:'Exemple',x});
+const V={
+'zoning':[{k:'flow',h:'Du zoning au parcours client',items:[['Familles de produits','Je classe l\'offre','1'],['Zones du magasin','Je place chaque famille','2'],['Parcours client','Le client circule et découvre','3']]},ex(`Les produits du quotidien (lait, pain) au fond du magasin : le client traverse tout le rayon pour les trouver.`)],
+'reglementation':[{k:'table',h:'Les obligations du vendeur',head:['Type','Exemples'],rows:[['Administratives','Immatriculation, assurances, factures'],['D\'affichage','Prix TTC visible, allergènes, CGV en ligne'],['Interdits','Vente à perte (sauf exceptions), publicité mensongère']]},ex(`Un prix affiché sans la TVA, ou sans les allergènes dans un snack : le vendeur n'est pas en règle.`)],
+'cr-relance':[{k:'points',h:'Un compte rendu clair contient',items:['Date, participants, objet, durée','Besoins et freins du client','Propositions faites','Prochain rendez-vous']},{k:'flow',h:'La relance',items:[['Entretien','Je note tout','1'],['Compte rendu','Écrit et partagé','2'],['Relance','Je reprends contact','3']]},ex(`Je rappelle le client trois jours après l'essai : « Avez-vous des questions sur le devis ? »`)],
+'crm':[{k:'tiles',h:'Pourquoi un CRM ?',items:[['1','Centraliser','Toutes les données clients au même endroit'],['2','Suivre','Ventes et réclamations'],['3','Segmenter','Pareto 20/80, méthode ABC']]},{k:'calc',t:'Loi de Pareto (exemple)',rows:[['Clients','100'],['Clients importants (20 %)','20']],res:['Part du chiffre d\'affaires','environ 80 %']},ex(`20 clients sur 100 font 80 % du chiffre d'affaires : je les soigne en priorité.`)],
+'m-accessoires-caisse':[{k:'cmp',t:'Accessoires et caisse',cols:['Accessoires','Zone caisse'],rows:[['Vente additionnelle','Dernier contact avec le client'],['Placés près du produit principal','Propre et rangée'],['Font monter le panier moyen','Petits produits à prix bas']]},ex(`Une paire de chaussettes à côté des baskets, des bonbons près de la caisse.`)],
+'m-details':[{k:'points',h:'Les détails qui comptent',items:['Propreté : miroirs, sols, poussière','Lumière et musique adaptées','Mannequins steamés, sans étiquette visible','PLV lisible et en bon état']},ex(`Un mannequin avec l'étiquette qui dépasse donne une impression de désordre.`)],
+'cas-famille':[{k:'cmp',t:'Comparer chaque famille entre N-1 et N',cols:['Moteurs','Points faibles'],rows:[['Papeterie, cartouches, matériel informatique','Mobilier de bureau (−31 264 €)'],['On les met en avant','Promotions ciblées, mise en avant']]},ex(`Le mobilier baisse : je propose une promotion et je le place en tête de rayon.`)],
+'ct-liberte':[{k:'tiles',h:'Les 3 libertés du contrat',items:[['1','Conclure ou non','Je décide de signer'],['2','Choisir son partenaire','Avec qui je contracte'],['3','Fixer le contenu','Prix, durée, conditions']]},{k:'cmp',t:'Les limites',cols:['Liberté','Limite'],rows:[['Choisir son partenaire','Pas de discrimination, droit au bail du locataire'],['Fixer le contenu','Respecter l\'ordre public et les lois']]},ex(`Un vendeur ne peut pas refuser un client à cause de son origine.`)],
+'au-lcag':[{k:'flow',h:'La démarche LCAG',items:[['1. Diagnostic externe','Menaces et opportunités','1'],['2. Diagnostic interne','Forces et faiblesses','2'],['3. Choix','Les options possibles','3'],['4. Décision','La stratégie retenue','4'],['5. Mise en œuvre','Action et contrôle','5']]},ex(`Une enseigne analyse son marché, puis ses forces, puis choisit d'ouvrir un drive.`)],
+'au-likert':[{k:'flow',h:'4 styles, du moins au plus efficace',items:[['Autoritaire','Le chef décide seul','1'],['Paternaliste','Le chef décide en rassurant','2'],['Consultatif','Le chef demande l\'avis','3'],['Participatif','Le groupe décide, le plus efficace','4']]},ex(`Participatif : l'équipe construit le planning ensemble et chacun s'engage.`)]
+};
+Object.keys(V).forEach(k=>{const g=GLOSS.find(x=>x.id===k);if(!g)return;const old=g.v||[];const hasEx=old.some(b=>b.k==='ex');g.v=V[k].filter(b=>!(b.k==='ex'&&hasEx)).concat(old)});
+})();
+
+
+/* GO : tableaux modèles dans Comprendre les notions */
+(function(){
+const T=(h,head,rows)=>({k:'table',h,head,rows});
+const SIG=T('Compte de résultat : du chiffre d\'affaires au résultat net (exemple en €)',['Ligne','Montant'],[
+['Ventes de marchandises','200 000'],['− Coût d\'achat des marchandises vendues','120 000'],['= Marge commerciale','80 000'],['− Consommations externes','30 000'],['= Valeur ajoutée (VA)','50 000'],['− Impôts et taxes','3 000'],['− Charges de personnel','35 000'],['= Excédent brut d\'exploitation (EBE)','12 000'],['− Dotations aux amortissements','4 000'],['+/− Autres produits et charges','+ 500'],['= Résultat d\'exploitation','8 500'],['+/− Résultat financier','− 1 000'],['− Impôt sur les bénéfices','2 500'],['= Résultat net','5 000']]);
+const EMP=T('Emprunt à amortissement constant : 10 000 € sur 4 ans à 5 % (Amort. = remboursement du capital)',['An','Capital début','Intérêts','Amort.','Annuité','Capital fin'],[
+['1','10 000','500','2 500','3 000','7 500'],['2','7 500','375','2 500','2 875','5 000'],['3','5 000','250','2 500','2 750','2 500'],['4','2 500','125','2 500','2 625','0'],['Total','','1 250','10 000','11 250','']]);
+const ANN=T('Emprunt à annuité constante : 10 000 € sur 4 ans à 5 % (Amort. = remboursement du capital)',['An','Capital début','Intérêts','Amort.','Annuité','Capital fin'],[
+['1','10 000,00','500,00','2 320,12','2 820,12','7 679,88'],['2','7 679,88','383,99','2 436,13','2 820,12','5 243,75'],['3','5 243,75','262,19','2 557,93','2 820,12','2 685,82'],['4','2 685,82','134,29','2 685,83','2 820,12','≈ 0']]);
+const VAN=T('Tableau de la VAN : investissement 10 000 €, 3 ans, taux 8 %',['Année','FNT','Coefficient (1,08)^−n','FNT actualisé'],[
+['0','− 10 000','1','− 10 000'],['1','4 000','0,9259','3 703,70'],['2','4 000','0,8573','3 429,35'],['3','4 000','0,7938','3 175,33'],['Total actualisé','','','10 308,38'],['VAN','','','+ 308,38 (projet accepté)']]);
+const DRCI=T('Délai de récupération : investissement 10 000 €',['Année','FNT','FNT cumulé'],[
+['1','4 000','4 000'],['2','4 000','8 000'],['3','4 000','12 000'],['Récupéré','','entre l\'année 2 et 3 : 2 ans + 2 000 ÷ 4 000 = 2,5 ans']]);
+const SR=T('Seuil de rentabilité : le compte d\'exploitation différentiel',['Ligne','Montant','%'],[
+['Chiffre d\'affaires (5 000 u à 20 €)','100 000','100 %'],['− Charges variables (12 € par unité)','60 000','60 %'],['= Marge sur coûts variables','40 000','40 %'],['− Charges fixes','20 000',''],['= Résultat','20 000',''],['SR en valeur : 20 000 ÷ 0,40','50 000 €',''],['SR en volume : 20 000 ÷ 8 € (MCV par unité)','2 500 unités','']]);
+const LEO=T('Effet de levier opérationnel (même entreprise)',['Calcul','Résultat'],[
+['LEO = MCV ÷ Résultat','40 000 ÷ 20 000 = 2'],['Si le CA augmente de 10 %','Le résultat augmente de 20 %'],['Si le CA baisse de 10 %','Le résultat baisse de 20 %']]);
+const IS=T('Indice de sécurité et point mort (même entreprise)',['Calcul','Résultat'],[
+['Indice de sécurité = (CA − SR) ÷ CA','(100 000 − 50 000) ÷ 100 000 = 50 %'],['Point mort = SR ÷ CA × 12 mois','50 000 ÷ 100 000 × 12 = 6 mois'],['Lecture','Le seuil est atteint au bout de 6 mois']]);
+const CUMP=T('Fiche de stock et CUMP',['Mouvement','Quantité','Prix unitaire','Valeur'],[
+['Stock initial','100','10,00','1 000'],['+ Entrée','200','11,00','2 200'],['= Stock après entrée','300','CUMP = 3 200 ÷ 300 = 10,67','3 200'],['− Sortie','150','10,67','1 600'],['= Stock final','150','10,67','1 600']]);
+const INV=T('Différence d\'inventaire : exemple',['Ligne','Calcul','Résultat'],[
+['Stock théorique (comptable)','','500 unités'],['Stock réel (compté)','','480 unités'],['Différence en quantité','480 − 500','− 20 unités'],['Différence en valeur (coût 8 €)','− 20 × 8','− 160 €'],['Différence en taux','20 ÷ 500','4 % (démarque inconnue)']]);
+const CONS=T('Consommation annuelle en valeur (C)',['Quantité par an','Prix unitaire','C = quantité × prix'],[['12 000 unités','5 €','60 000 €']]);
+const PRIX=T('De l\'achat à la vente : marge, taux de marge, taux de marque',['Ligne','Calcul','Résultat'],[
+['Prix d\'achat HT','','80 €'],['+ Marge brute','','20 €'],['= Prix de vente HT','80 + 20','100 €'],['Taux de marge','20 ÷ 80','25 %'],['Taux de marque','20 ÷ 100','20 %'],['Prix de vente TTC (TVA 20 %)','100 × 1,20','120 €']]);
+const ELA=T('Élasticité de la demande (exemple)',['Variable','Variation'],[['Prix : 10 € → 11 €','+ 10 %'],['Quantités : 1 000 → 950','− 5 %'],['Élasticité = − 5 ÷ + 10','− 0,5 (demande peu élastique)']]);
+const TRESO=T('Budget de trésorerie sur 3 mois (€)',['Ligne','Janvier','Février','Mars'],[
+['Trésorerie de début','3 000','8 000','6 000'],['+ Encaissements','30 000','28 000','32 000'],['− Décaissements','25 000','30 000','27 000'],['= Solde du mois','+ 5 000','− 2 000','+ 5 000'],['Trésorerie de fin','8 000','6 000','11 000']]);
+const BV=T('Budget des ventes par produit',['Produit','Quantités','Prix','Ventes (€)'],[['A','1 000','15 €','15 000'],['B','500','30 €','15 000'],['Total','','','30 000']]);
+const CAF=T('CAF : méthode additive (simplifiée)',['Ligne','Montant'],[['Résultat net','40 000'],['+ Dotations aux amortissements','15 000'],['= CAF','55 000']]);
+const TVA=T('Taux de valeur ajoutée',['Ligne','Montant'],[['Valeur ajoutée','50 000'],['Chiffre d\'affaires','200 000'],['Taux = 50 000 ÷ 200 000','25 %']]);
+const FNT=T('Flux net de trésorerie (une année)',['Ligne','Montant'],[['Encaissements','12 000'],['− Décaissements','8 000'],['= FNT','4 000']]);
+const M={
+'gores-compte-de-resultat':SIG,'gores-marge-commerciale':SIG,'gores-valeur-ajoutee-va':SIG,'gores-excedent-brut-d-exploitation-ebe':SIG,'gores-resultat-d-exploitation':SIG,'gores-resultat-net':SIG,
+'gores-capacite-d-autofinancement-caf':CAF,'gores-taux-de-valeur-ajoutee':TVA,
+'gocout-seuil-de-rentabilite-en-valeur':SR,'gocout-seuil-de-rentabilite-en-volume':SR,'gocout-seuil-de-rentabilite-sr':SR,'gocout-marge-sur-couts-variables-mcv':SR,
+'gocout-effet-de-levier-operationnel-leo':LEO,'gocout-indice-de-securite':IS,'gocout-point-mort':IS,
+'gostock-cump-cout-unitaire-moyen-pondere':CUMP,'gostock-difference-d-inventaire-en-valeur':INV,'gostock-difference-d-inventaire-en-taux':INV,'gostock-demarque-inconnue':INV,'gostock-consommation-annuelle-en-valeur-c':CONS,
+'goprix-marge-brute':PRIX,'goprix-taux-de-marque-prix':PRIX,'goprix-taux-de-marge-prix':PRIX,'goprix-prix-de-vente-ht':PRIX,'goprix-prix-d-achat-ht':PRIX,'goprix-marge-a-partir-du-taux-de-marge':PRIX,'goprix-elasticite-de-la-demande':ELA,
+'goemp-amortissement-constant-emprunt':EMP,'goemp-cout-de-l-emprunt':EMP,'goemp-cout-du-credit':EMP,'goemp-mensualite-ou-annuite-constante':ANN,
+'goinv-valeur-actuelle-nette-van':VAN,'goinv-fnt-actualise':VAN,'goinv-suite-de-fnt-actualisee':VAN,'goinv-delai-de-recuperation-du-capital-investi-drci':DRCI,'goinv-flux-net-de-tresorerie-fnt':FNT,
+'gobudget-budget-de-tresorerie':TRESO,'gobudget-budget-des-ventes':BV
+};
+let n=0;
+Object.keys(M).forEach(k=>{const g=GLOSS.find(x=>x.id==='go-'+k);if(!g)return;g.v=[M[k]].concat(g.v||[]);n++});
+window.__VIS4=n;
+})();
+
+
 const ALLQ=QS.concat(TF);
 const lastOf=x=>S.q[x.id]?S.q[x.id].last:null;
 const isCur=k=>!S.cur||S.cur[k]!==false;
@@ -9953,6 +10591,30 @@ function moreBlock(g,label){
   return `<div class="morewrap"><button class="link" data-a="more" data-v="${g.id}" aria-expanded="false">${label||'En savoir plus : '+esc(g.t)}</button><div id="more" class="more" hidden></div></div>`;
 }
 const GLC=['#D9E0BE','#F6C9BD','#F3CFA3','#EBDD9F','#C9DDE3','#DCCBE4','#BFE0CF','#F1BFD0'];
+function vChart(v){
+  const n=v.vals.length,mx=Math.max.apply(null,v.vals),W=320,H=170,pl=10,pr=10,top=22,bot=38,bw=Math.min(44,(W-pl-pr)/n-12),gap=(W-pl-pr-bw*n)/(n+1);
+  const fmt2=x=>String(x).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(v.t||'Graphique')+'" style="width:100%;height:auto;display:block">';
+  svg+='<line x1="'+pl+'" y1="'+(H-bot)+'" x2="'+(W-pr)+'" y2="'+(H-bot)+'" stroke="var(--line)" stroke-width="1.5"/>';
+  v.vals.forEach((x,i)=>{
+    const h=Math.max(3,(H-bot-top)*x/mx),bx=pl+gap+i*(bw+gap),by=H-bot-h,hi=i===v.hi;
+    svg+='<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+h+'" rx="6" fill="'+(hi?'#E08A3C':'#8E9A62')+'"/>';
+    svg+='<text x="'+(bx+bw/2)+'" y="'+(by-5)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">'+esc(fmt2(x)+(v.unit||''))+'</text>';
+    svg+='<text x="'+(bx+bw/2)+'" y="'+(H-bot+14)+'" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".8">'+esc(v.labels[i])+'</text>';
+  });
+  return '<div class="vch2">'+(v.t?'<small>'+esc(v.t)+'</small>':'')+svg+'</svg></div>';
+}
+function vSaw(v){
+  const W=320,H=170;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Schéma du stock dans le temps" style="width:100%;height:auto;display:block">';
+  s+='<line x1="20" y1="150" x2="310" y2="150" stroke="var(--line)" stroke-width="1.5"/><line x1="20" y1="14" x2="20" y2="150" stroke="var(--line)" stroke-width="1.5"/>';
+  s+='<line x1="20" y1="88" x2="310" y2="88" stroke="#E08A3C" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="20" y1="126" x2="310" y2="126" stroke="#C0543F" stroke-width="1.5" stroke-dasharray="2 4"/>';
+  s+='<path d="M20 30 L120 120 L120 30 L220 120 L220 30 L300 102" fill="none" stroke="#6E7B47" stroke-width="3" stroke-linejoin="round"/>';
+  s+='<circle cx="84" cy="88" r="5" fill="#E08A3C"/><text x="92" y="104" font-size="9.5" font-weight="700" fill="currentColor">Je commande</text>';
+  s+='<text x="26" y="84" font-size="9.5" fill="currentColor" font-weight="700">Stock d\'alerte</text><text x="26" y="140" font-size="9.5" fill="currentColor" font-weight="700">Stock de sécurité</text>';
+  s+='<text x="124" y="26" font-size="9.5" fill="currentColor">Livraison</text><text x="26" y="12" font-size="9.5" fill="currentColor" opacity=".8">Stock</text><text x="270" y="164" font-size="9.5" fill="currentColor" opacity=".8">Temps</text>';
+  return '<div class="vch2">'+(v.t?'<small>'+esc(v.t)+'</small>':'')+s+'</svg></div>';
+}
 function glVis(g){
   let h='';
   if(g.l&&g.l.length)h+='<ul class="dl">'+g.l.map(x=>'<li><b>'+esc(x[0])+'</b> '+esc(x[1])+'</li>').join('')+'</ul>';
@@ -9960,11 +10622,15 @@ function glVis(g){
     if(v.h)h+='<p class="vh">'+esc(v.h)+'</p>';
     if(v.k==='tiles')h+='<div class="vt">'+v.items.map((t,i)=>'<div style="background:'+GLC[i%8]+'">'+(t[0]?'<span class="vb">'+esc(t[0])+'</span>':'')+'<b>'+esc(t[1])+'</b>'+(t[2]?'<span>'+esc(t[2])+'</span>':'')+'</div>').join('')+'</div>';
     else if(v.k==='flow')h+='<div class="vf">'+v.items.map((t,i)=>(i?'<div class="va" aria-hidden="true">&darr;</div>':'')+'<div class="vs" style="background:'+GLC[i%8]+'"><b>'+esc(t[0])+'</b>'+(t[1]?'<span>'+esc(t[1])+'</span>':'')+(t[2]?'<em>'+esc(t[2])+'</em>':'')+'</div>').join('')+'</div>';
-    else if(v.k==='table')h+='<div class="vtw"><table class="tbl"><thead><tr>'+v.head.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+v.rows.map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i===0?'<b>'+esc(c)+'</b>':esc(c))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    else if(v.k==='table')h+='<div class="vtw"><table class="tbl'+(v.head.length>=5?' w5':'')+'"><thead><tr>'+v.head.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+v.rows.map(r=>'<tr>'+r.map((c,i)=>'<td>'+(i===0?'<b>'+esc(c)+'</b>':esc(c))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
     else if(v.k==='formula')h+='<div class="vfm">'+(v.t?'<small>'+esc(v.t)+'</small>':'')+esc(v.x)+'</div>';
     else if(v.k==='formulas')h+='<div class="vfl">'+v.items.map((t,i)=>'<div style="border-left-color:'+GLC[i%8]+'"><b>'+esc(t[0])+'</b>'+(t[1]?'<span class="vfm2">'+esc(t[1])+'</span>':'')+(t[2]?'<small>'+esc(t[2])+'</small>':'')+'</div>').join('')+'</div>';
     else if(v.k==='points')h+='<ol class="vp">'+v.items.map((t,i)=>'<li><span style="background:'+GLC[i%8]+'">'+(i+1)+'</span>'+esc(t)+'</li>').join('')+'</ol>';
     else if(v.k==='bars')h+='<div class="vbr">'+v.items.map((t,i)=>'<div><div class="vbl"><b>'+esc(t[0])+'</b><small>'+esc(t[2]||'')+'</small></div><div class="vbt"><i style="width:'+t[1]+'%;background:'+GLC[(i*2+1)%8]+'"></i></div></div>').join('')+'</div>';
+    else if(v.k==='calc')h+='<div class="vcalc">'+(v.t?'<small>'+esc(v.t)+'</small>':'')+v.rows.map(r=>'<div class="vcr"><span>'+esc(r[0])+'</span><b class="num">'+esc(r[1])+'</b></div>').join('')+'<div class="vcres"><span>'+esc(v.res[0])+'</span><b class="num">'+esc(v.res[1])+'</b></div></div>';
+    else if(v.k==='cmp')h+='<div class="vcmp">'+(v.t?'<small>'+esc(v.t)+'</small>':'')+'<div class="vch"><b style="background:'+GLC[0]+'">'+esc(v.cols[0])+'</b><b style="background:'+GLC[4]+'">'+esc(v.cols[1])+'</b></div>'+v.rows.map(r=>'<div class="vcl"><span>'+esc(r[0])+'</span><span>'+esc(r[1])+'</span></div>').join('')+'</div>';
+    else if(v.k==='chart')h+=vChart(v);
+    else if(v.k==='saw')h+=vSaw(v);
     else if(v.k==='ex')h+='<div class="vx"><b>'+esc(v.t||'À retenir')+'</b>'+esc(v.x)+'</div>';
   });
   return h;
